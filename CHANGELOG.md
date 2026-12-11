@@ -2,6 +2,50 @@
 
 All notable changes to JSA are recorded here.
 
+## 2.1.0 — Unified public site, documentation, and workspace
+
+### Added
+
+- Public marketing and documentation site in the same Next.js application: `/`, `/features`, `/docs`, `/examples`, `/changelog`, `/roadmap`, `/about`, `/contact`, `/pricing`, and `/contributing`.
+- App Router route groups: `(site)` for the public shell and `app` for the workspace.
+- Typed documentation system in `src/lib/site/docs/` with grouped navigation, search, static generation, previous/next links, and mobile disclosure.
+- Public content model in `src/lib/site/content.ts` and canonical/social metadata helper in `src/lib/site/metadata.ts`.
+- Shared public header, footer, page hero, feature grid, engine section, product preview, docs navigation, docs article, and CTA components.
+- Workspace Settings page at `/app/settings` with theme selection, storage status, and workspace totals.
+- Shared `ThemeToggle` used by the public header, workspace top bar, and settings page.
+- Open Graph image, `robots.txt`, and `sitemap.xml` covering the public routes and documentation articles.
+- Permanent redirects from legacy workspace URLs to `/app` routes, and from `/releases` to `/changelog`.
+
+### Changed
+
+- Workspace routes moved under `/app`: datasets, clean, analysis, visualizations, insights, reports, and settings.
+- The user-facing dashboard area is now **Reports** at `/app/reports`; the stored document and engine types keep the `dashboard` name.
+- The public site and workspace share one design system, one theme provider, one header/footer language, and one deployment.
+- The README, architecture, developer guide, package guide, feature guide, API reference, testing, deployment, history, release notes, contributing guide, and AGENTS notes were rewritten for the unified application.
+- The package version is `2.1.0` and the workspace sidebar identifies the app as JSA 2.1.
+
+### Removed
+
+- References to a separate website deployment, subdomain, or Vite-era public site.
+- Duplicate theme toggles in the public and workspace shells.
+- Obsolete root-level workspace URLs from the application surface; they now redirect.
+
+### Fixed
+
+- Public and workspace pages share the same theme preference without a flash of the wrong theme.
+- Direct URL navigation works for every public page, documentation article, and workspace route.
+- The shared 404 page renders inside the public shell with links to `/` and `/app`.
+- Public metadata, canonical URLs, Open Graph, robots, and sitemap are generated from one configuration.
+- Empty workspace routes render a page header plus an actionable empty state.
+
+### Verification
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed.
+- `npm test` — 4 files, 22 tests passed.
+- `npm run build` — passed; 37 generated pages across public, docs, and workspace routes.
+- Browser checks — all public and workspace routes, redirects, 404, docs search, themes, mobile navigation, and sample-data import; no console errors when serving the final build, apart from the expected 404 response for the unknown-route check.
+
 ## 2.0.0 — Next.js migration
 
 ### Added

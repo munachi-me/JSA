@@ -1,8 +1,8 @@
 {
   "name": "jsa",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "JSA — a local-first analytics workspace built with Next.js, Numiq and Numviz.",
+  "description": "JSA — a unified public site and local-first analytics workspace built with Next.js, Numiq and Numviz.",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",

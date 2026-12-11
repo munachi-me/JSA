@@ -15,40 +15,44 @@ import {
   LayoutDashboard,
   Lightbulb,
   Menu,
-  Moon,
+  Settings2,
   ShieldCheck,
-  Sun,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BrandLockup, LogoMark } from "@/components/brand/Logo";
 import { datasetToCsv, datasetToJson } from "@/lib/analytics/numiq";
-import { useTheme } from "@/lib/providers/ThemeProvider";
 import { useToast } from "@/lib/providers/ToastProvider";
 import { useWorkspace } from "@/lib/providers/WorkspaceProvider";
 import { cn, downloadText } from "@/lib/utils";
 import { Button } from "@/components/ui/primitives";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/dataset", label: "Datasets", icon: Database },
-  { href: "/clean", label: "Clean data", icon: Eraser },
-  { href: "/analysis", label: "Analysis", icon: Calculator },
-  { href: "/charts", label: "Charts", icon: BarChart3 },
-  { href: "/insights", label: "Insights", icon: Lightbulb },
-  { href: "/dashboards", label: "Dashboards", icon: LayoutDashboard },
+  { href: "/app", label: "Overview", icon: Home },
+  { href: "/app/datasets", label: "Datasets", icon: Database },
+  { href: "/app/clean", label: "Clean data", icon: Eraser },
+  { href: "/app/analysis", label: "Analysis", icon: Calculator },
+  { href: "/app/visualizations", label: "Visualizations", icon: BarChart3 },
+  { href: "/app/insights", label: "Insights", icon: Lightbulb },
+  { href: "/app/reports", label: "Reports", icon: LayoutDashboard },
+  { href: "/app/settings", label: "Settings", icon: Settings2 },
 ] as const;
 
 function isActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  if (href === "/charts") return pathname.startsWith("/charts") || pathname.startsWith("/chart-builder");
+  if (href === "/app") return pathname === "/app";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function sectionFor(pathname: string): string {
-  if (pathname.startsWith("/chart-builder") || pathname.startsWith("/charts")) return "charts";
-  const first = pathname.split("/").filter(Boolean)[0];
-  return first ?? "dataset";
+  const segments = pathname.split("/").filter(Boolean);
+  return segments[1] ?? "overview";
+}
+
+function pathDatasetId(pathname: string): string | null {
+  const segments = pathname.split("/").filter(Boolean);
+  if (segments[0] !== "app") return null;
+  return segments[1] === "visualizations" && segments[2] === "builder" ? segments[3] ?? null : segments[2] ?? null;
 }
 
 function ExportMenu({ datasetId }: { readonly datasetId: string | null }) {
@@ -131,26 +135,27 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { datasets, ready, storageError } = useWorkspace();
-  const { resolvedTheme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const currentSection = sectionFor(pathname);
-  const pathId = pathname.split("/").filter(Boolean)[1] ?? null;
+  const pathId = pathDatasetId(pathname);
   const activeId = pathId ?? datasets[0]?.id ?? null;
 
   const changeDataset = (id: string): void => {
-    if (currentSection === "dataset") router.push(`/dataset/${id}`);
-    else if (["clean", "analysis", "insights"].includes(currentSection)) router.push(`/${currentSection}/${id}`);
-    else if (currentSection === "charts") router.push(`/charts/${id}`);
-    else if (currentSection === "dashboards") router.push(`/dashboards/${id}`);
-    else router.push(`/dataset/${id}`);
+    if (currentSection === "datasets") router.push(`/app/datasets/${id}`);
+    else if (["clean", "analysis", "insights"].includes(currentSection)) router.push(`/app/${currentSection}/${id}`);
+    else if (currentSection === "visualizations") {
+      router.push(pathname.includes("/builder") ? `/app/visualizations/builder/${id}` : `/app/visualizations/${id}`);
+    } else if (currentSection === "reports") router.push(`/app/reports/${id}`);
+    else router.push(`/app/datasets/${id}`);
   };
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#app-content">Skip to content</a>
       <aside className={cn("sidebar", mobileOpen && "is-open")} aria-label="Primary navigation">
         <div className="sidebar-brand-row">
-          <BrandLockup onClick={() => setMobileOpen(false)} />
+          <BrandLockup href="/app" onClick={() => setMobileOpen(false)} />
           <button type="button" className="icon-btn sidebar-close" aria-label="Close navigation" onClick={() => setMobileOpen(false)}>
             <X size={18} aria-hidden />
           </button>
@@ -179,8 +184,8 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
           </div>
         </div>
         <div className="sidebar-footer">
-          <span>JSA 2.0</span>
-          <span>Numiq · Numviz</span>
+          <span>JSA 2.1</span>
+          <Link href="/" className="sidebar-site-link">Public site</Link>
         </div>
       </aside>
 
@@ -192,7 +197,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
             <button type="button" className="icon-btn mobile-menu-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}>
               <Menu size={19} aria-hidden />
             </button>
-            <Link href="/" className="mobile-brand" aria-label="JSA home">
+            <Link href="/app" className="mobile-brand" aria-label="JSA workspace home">
               <span className="brand-mark"><LogoMark /></span>
             </Link>
             <div className="dataset-switcher">
@@ -215,14 +220,12 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
           </div>
           <div className="topbar-actions">
             <ExportMenu datasetId={activeId} />
-            <Button variant="ghost" size="icon" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={toggleTheme}>
-              {resolvedTheme === "dark" ? <Sun size={17} aria-hidden /> : <Moon size={17} aria-hidden />}
-            </Button>
+            <ThemeToggle />
           </div>
         </header>
 
         {storageError ? <div className="storage-banner" role="alert">{storageError}</div> : null}
-        <main className="content">{children}</main>
+        <main id="app-content" className="content" tabIndex={-1}>{children}</main>
       </div>
     </div>
   );

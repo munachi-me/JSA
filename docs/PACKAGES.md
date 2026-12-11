@@ -13,7 +13,18 @@ JSA uses two published packages with different responsibilities. They are instal
 npm install @munachi-me/numiq@2.0.3 @munachi-me/numviz@1.0.2
 ```
 
-Both packages are declared in `package.json` and resolved by `package-lock.json`. They have no runtime dependencies of their own. Numviz declares React as an optional peer dependency (`>=18`), which JSA satisfies with React 19.3.
+Both packages are declared in `package.json` and resolved by `package-lock.json`:
+
+```json
+{
+  "dependencies": {
+    "@munachi-me/numiq": "2.0.3",
+    "@munachi-me/numviz": "1.0.2"
+  }
+}
+```
+
+They have no runtime dependencies of their own. Numviz declares React as an optional peer dependency (`>=18`), which JSA satisfies with React 19.3. Pin exact versions until an upgrade has been verified against the integration tests and the production build.
 
 ## Numiq
 
@@ -149,7 +160,7 @@ JSA exposes this through the home page and Datasets page. The sample is the fixe
 
 ### Numiq limitations
 
-- Numiq does not model JSA's cleaning-step registry or dashboard schema. Those remain local domain concepts.
+- Numiq does not model JSA's cleaning-step registry or report schema. Those remain local domain concepts.
 - Numiq does not provide a chart renderer. Charts belong to Numviz.
 - Numiq's file loaders are Node-only. Use the browser-safe parsing functions instead.
 - If a required analytical operation is missing, document the limitation and add a small, clearly isolated helper in `src/lib/analytics/numiq.ts`. Do not fork Numiq or duplicate its statistics.
@@ -176,7 +187,7 @@ The React entry point is `@munachi-me/numviz/react`. The root entry point export
 
 ### Chart configuration
 
-`src/lib/analytics/numvizConfig.ts` builds a `ChartConfig`; `ChartView.tsx` and the dashboard HTML exporter share it:
+`src/lib/analytics/numvizConfig.ts` builds a `ChartConfig`; `ChartView.tsx` and the report HTML exporter share it:
 
 ```tsx
 const config = {
@@ -205,7 +216,7 @@ const config = {
 return <Chart {...config} />;
 ```
 
-The builder handles single-series, multi-series, scatter, and histogram shapes separately. The chart library never receives JSA's internal dataset; it receives only render-ready arrays. The same configuration feeds the React `<Chart>` component and the browser-side HTML exporter, so a saved chart and its exported snapshot use identical Numviz settings.
+The builder handles single-series, multi-series, scatter, and histogram shapes separately. The chart library never receives JSA's internal dataset; it receives only render-ready arrays. The same configuration feeds the React `<Chart>` component and the browser-side HTML exporter, so a saved chart and its exported snapshot use identical Numviz settings. Charts are rendered in the visualization library at `/app/visualizations` and reused inside reports at `/app/reports`.
 
 ### Tables
 
@@ -230,17 +241,17 @@ The builder handles single-series, multi-series, scatter, and histogram shapes s
 />
 ```
 
-The exact prop set is defined by Numviz's `Metric` component. JSA wraps it in `KpiCard.tsx` so KPI formatting and status logic stay in one place. The dashboard HTML exporter uses the root `createMetric` factory for the same purpose.
+The exact prop set is defined by Numviz's `Metric` component. JSA wraps it in `KpiCard.tsx` so KPI formatting and status logic stay in one place. The report HTML exporter uses the root `createMetric` factory for the same purpose.
 
-### Standalone dashboard export
+### Standalone report export
 
-`src/lib/analytics/dashboardExport.ts` uses the root factories to produce a single HTML file:
+`src/lib/analytics/dashboardExport.ts` uses the root factories to produce a single HTML file for a report:
 
 ```ts
 import { createChart, createMetric, createTable } from "@munachi-me/numviz";
 ```
 
-It renders each saved chart with `createChart(...).render(host).toSVG()`, each table with `createTable(...).toHTML()`, and each KPI with `createMetric(...)`. The resulting file is self-contained apart from the system font stack. Export runs in the browser, so no dataset is sent to the server.
+It renders each saved chart with `createChart(...).render(host).toSVG()`, each table with `createTable(...).toHTML()`, and each KPI with `createMetric(...)`. The resulting file is self-contained apart from the system font stack. Export runs in the browser, so no dataset is sent to the server. The stored report document is still called a dashboard in code; the exported file is presented to users as a report snapshot.
 
 ### Numviz limitations
 
@@ -274,11 +285,20 @@ Numviz wrappers
   src/components/charts/KpiCard.tsx
         │
         ▼
-Presentation
+Workspace presentation
   src/components/analysis/*
   src/components/charts/*
   src/components/dashboards/*
+        │
+        ▼
+Public presentation
+  src/app/(site)/*
+  src/components/site/*
 ```
+
+The public site does not import Numiq or Numviz directly. It explains and documents the engines; all package execution happens in the browser-local workspace.
+
+The stored document and engine types still use the name `dashboard` (for example `DashboardDoc`, `saveDashboard`, and `src/lib/engine/dashboard.ts`). The user-facing label is **Reports** at `/app/reports`; this is a naming layer, not a second data model.
 
 ## Where to extend
 
@@ -287,8 +307,11 @@ Presentation
 | New analytical operation supported by Numiq | Add a wrapper in `src/lib/analytics/numiq.ts` and a JSA type in `src/lib/engine/types.ts` |
 | New cleaning step | `src/lib/engine/steps.ts` and `src/lib/engine/pipeline.ts` |
 | New chart type supported by Numviz | Add the mapping in `src/components/charts/ChartView.tsx` and the option in `ChartSpec` |
-| New dashboard widget | `src/lib/engine/dashboard.ts` and `src/components/dashboards/DashboardsPage.tsx` |
+| New report widget | `src/lib/engine/dashboard.ts` and `src/components/dashboards/DashboardsPage.tsx` |
 | New insight rule | `src/lib/analytics/insights.ts` |
 | New storage field | `src/lib/providers/WorkspaceProvider.tsx` and `src/lib/storage/idb.ts` |
+| New public page | `src/app/(site)/<route>/page.tsx` and `src/lib/site/content.ts` |
+| New documentation article | `src/lib/site/docs/*.ts` and the matching file under `docs/` |
+| New public metadata | `src/lib/site/metadata.ts` and the route's `metadata` export |
 
 Do not add a second analytics or visualization engine. If a package needs an API enhancement, document the limitation and open an upstream issue rather than shipping a competing implementation inside JSA.

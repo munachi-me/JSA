@@ -49,7 +49,7 @@ export function DatasetPage() {
   );
 
   if (!ready) return <div className="page"><Card><span className="muted">Loading dataset…</span></Card></div>;
-  if (!dataset || !analysis || !quality) return <NoDataset title="Dataset explorer" missing={missing} />;
+  if (!dataset || !analysis || !quality) return <NoDataset title="Datasets" missing={missing} />;
 
   const filteredColumns = dataset.columns.filter((column) => column.name.toLowerCase().includes(columnQuery.trim().toLowerCase()));
   const previewRows = Array.from({ length: Math.min(PREVIEW_ROWS, dataset.rowCount) }, (_, index) =>
@@ -71,7 +71,7 @@ export function DatasetPage() {
     if (!confirmed) return;
     remove(dataset.id);
     toast(`Deleted ${dataset.name}.`, "success");
-    router.push("/");
+    router.push("/app");
   };
 
   return (
@@ -82,8 +82,8 @@ export function DatasetPage() {
         description="Inspect rows, review column quality, and confirm types before cleaning or analysis."
         actions={
           <>
-            <Link href={`/clean/${dataset.id}`} className="btn btn-secondary btn-md"><Eraser size={15} aria-hidden /> Clean data</Link>
-            <Link href={`/analysis/${dataset.id}`} className="btn btn-primary btn-md"><BarChart3 size={15} aria-hidden /> Analyse <ArrowRight size={14} aria-hidden /></Link>
+            <Link href={`/app/clean/${dataset.id}`} className="btn btn-secondary btn-md"><Eraser size={15} aria-hidden /> Clean data</Link>
+            <Link href={`/app/analysis/${dataset.id}`} className="btn btn-primary btn-md"><BarChart3 size={15} aria-hidden /> Analyse <ArrowRight size={14} aria-hidden /></Link>
             <Button variant="ghost" size="icon" aria-label={`Delete ${dataset.name}`} onClick={() => void deleteDataset()}><Trash2 size={16} aria-hidden /></Button>
           </>
         }
@@ -106,7 +106,7 @@ export function DatasetPage() {
                 <h3>{recommendation.title}</h3>
                 <p>{recommendation.detail}</p>
                 <Link
-                  href={recommendation.action === "clean" ? `/clean/${dataset.id}` : recommendation.action === "analysis" ? `/analysis/${dataset.id}` : `/dataset/${dataset.id}`}
+                  href={recommendation.action === "clean" ? `/app/clean/${dataset.id}` : recommendation.action === "analysis" ? `/app/analysis/${dataset.id}` : `/app/datasets/${dataset.id}`}
                   className="btn btn-secondary btn-sm"
                 >
                   {recommendation.actionLabel}

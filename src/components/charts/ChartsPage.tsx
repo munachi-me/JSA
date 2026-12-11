@@ -34,7 +34,7 @@ export function ChartsPage() {
   );
 
   if (!ready) return <div className="page"><Card><span className="muted">Loading charts…</span></Card></div>;
-  if (!dataset) return <NoDataset title="Charts" missing={missing} />;
+  if (!dataset) return <NoDataset title="Visualizations" missing={missing} />;
 
   return (
     <div className="page">
@@ -44,7 +44,7 @@ export function ChartsPage() {
         description="Manage saved visualizations, inspect live previews, and build new views from the cleaned data."
         actions={
           <>
-            <Link href={`/chart-builder/${dataset.id}`} className="btn btn-primary btn-md"><Plus size={15} aria-hidden /> Build chart <ArrowRight size={14} aria-hidden /></Link>
+            <Link href={`/app/visualizations/builder/${dataset.id}`} className="btn btn-primary btn-md"><Plus size={15} aria-hidden /> Build chart <ArrowRight size={14} aria-hidden /></Link>
           </>
         }
       />
@@ -73,8 +73,8 @@ export function ChartsPage() {
           <EmptyState
             icon={<BarChart3 size={22} aria-hidden />}
             title="Your chart library is ready"
-            description="Create your first visualization from the current dataset. Preview it, adjust the settings, and save it for reuse in dashboards."
-            action={<Link href={`/chart-builder/${dataset.id}`} className="btn btn-primary btn-md"><Plus size={15} aria-hidden /> Build your first chart</Link>}
+            description="Create your first visualization from the current dataset. Preview it, adjust the settings, and save it for reuse in reports."
+            action={<Link href={`/app/visualizations/builder/${dataset.id}`} className="btn btn-primary btn-md"><Plus size={15} aria-hidden /> Build your first chart</Link>}
           />
         ) : filtered.length === 0 ? (
           <EmptyState icon={<Search size={22} aria-hidden />} title="No matching charts" description="Try a different search term." action={<Button size="sm" onClick={() => setQuery("")}>Clear search</Button>} />
@@ -107,10 +107,10 @@ export function ChartsPage() {
                   <div className="chart-library-preview">
                     {preview ? <ChartView data={preview} spec={spec} height={240} /> : <div className="inline-alert inline-alert-warning">Preview unavailable. Open the chart to fix its configuration.</div>}
                   </div>
-                  <p className="muted small">{viz.description || "Saved visualization ready to reuse in a dashboard."}</p>
+                  <p className="muted small">{viz.description || "Saved visualization ready to reuse in a report."}</p>
                   <div className="row">
-                    <Button size="sm" variant="primary" onClick={() => router.push(`/chart-builder/${dataset.id}?chart=${encodeURIComponent(viz.id ?? "")}`)}>Edit chart</Button>
-                    <Link href={`/dashboards/${dataset.id}`} className="btn btn-secondary btn-sm">Open dashboards</Link>
+                    <Button size="sm" variant="primary" onClick={() => router.push(`/app/visualizations/builder/${dataset.id}?chart=${encodeURIComponent(viz.id ?? "")}`)}>Edit chart</Button>
+                    <Link href={`/app/reports/${dataset.id}`} className="btn btn-secondary btn-sm">Open reports</Link>
                   </div>
                 </article>
               );

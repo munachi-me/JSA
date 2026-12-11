@@ -71,7 +71,7 @@ function Builder({ dataset, chartId }: { readonly dataset: WorkspaceDataset; rea
     };
     saveViz(dataset.id, next);
     toast(asNew ? "Saved a new chart." : "Chart saved.", "success");
-    router.push(`/charts/${dataset.id}`);
+    router.push(`/app/visualizations/${dataset.id}`);
   };
 
   const exportData = (): void => {
@@ -86,7 +86,7 @@ function Builder({ dataset, chartId }: { readonly dataset: WorkspaceDataset; rea
         breadcrumb={["Workspace", "Charts", saved ? "Edit chart" : "New chart"]}
         title={saved ? `Edit ${saved.title || "chart"}` : "Build a chart"}
         description="Configure the visualization, inspect the live Numviz preview, and save it to your chart library."
-        actions={<Link href={`/charts/${dataset.id}`} className="btn btn-secondary btn-md"><ArrowLeft size={15} aria-hidden /> Back to charts</Link>}
+        actions={<Link href={`/app/visualizations/${dataset.id}`} className="btn btn-secondary btn-md"><ArrowLeft size={15} aria-hidden /> Back to charts</Link>}
       />
 
       {suggestions.length ? (
@@ -222,7 +222,7 @@ function Builder({ dataset, chartId }: { readonly dataset: WorkspaceDataset; rea
               dataset.kpis.length ? (
                 <Field label="KPI"><Select value={spec.kpiId} onChange={(event) => update({ kpiId: event.target.value })}>{dataset.kpis.map((kpi) => <option key={kpi.id} value={kpi.id}>{kpi.name}</option>)}</Select></Field>
               ) : (
-                <InlineAlert tone="info">No KPIs defined yet. Create one on the <Link href={`/analysis/${dataset.id}`} className="link-button">Analysis page</Link>.</InlineAlert>
+                <InlineAlert tone="info">No KPIs defined yet. Create one on the <Link href={`/app/analysis/${dataset.id}`} className="link-button">Analysis page</Link>.</InlineAlert>
               )
             ) : null}
 

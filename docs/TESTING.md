@@ -1,6 +1,6 @@
 # Testing and verification
 
-JSA uses Vitest for pure-logic tests and manual browser checks for rendering, navigation, and responsive behaviour.
+JSA uses Vitest for pure-logic tests and browser checks for rendering, navigation, documentation search, and responsive behaviour. The public site and workspace are verified together because they ship as one application.
 
 ## Commands
 
@@ -24,7 +24,7 @@ Current suite:
 | `src/lib/engine/__tests__/dashboard.test.ts` | 3 | Non-overlapping placement, component addition and validation, rejection of components without required references |
 | `src/lib/analytics/__tests__/numiq.test.ts` | 3 | CSV parsing into a typed dataset, CSV round-trip, JSON row-object export |
 
-Result during the migration verification: **4 files passed, 22 tests passed**.
+Latest verification: **4 files passed, 22 tests passed**.
 
 The tests use the real Numiq package. They do not mock the analytical engine.
 
@@ -38,10 +38,11 @@ The tests use the real Numiq package. They do not mock the analytical engine.
 
 ## Production build
 
-`npm run build` runs the Next.js production build with Turbopack. The migration verification produced:
+`npm run build` runs the Next.js production build with Turbopack. The latest verification produced:
 
-- 13 static routes generated.
-- Dynamic routes for dataset-specific pages.
+- 37 generated pages across public, documentation, and workspace routes.
+- Static public pages and static documentation articles.
+- Dynamic workspace routes for dataset-specific pages.
 - No type errors.
 - No build errors.
 
@@ -50,43 +51,60 @@ Routes in the build output:
 ```text
 ○ /
 ○ /_not-found
-○ /analysis
-ƒ /analysis/[id]
-○ /chart-builder
-ƒ /chart-builder/[id]
-○ /charts
-ƒ /charts/[id]
-○ /clean
-ƒ /clean/[id]
-○ /dashboards
-ƒ /dashboards/[id]
-○ /dataset
-ƒ /dataset/[id]
+○ /about
+○ /app
+○ /app/analysis
+ƒ /app/analysis/[id]
+○ /app/clean
+ƒ /app/clean/[id]
+○ /app/datasets
+ƒ /app/datasets/[id]
+○ /app/insights
+ƒ /app/insights/[id]
+○ /app/reports
+ƒ /app/reports/[id]
+○ /app/settings
+○ /app/visualizations
+ƒ /app/visualizations/[id]
+○ /app/visualizations/builder
+ƒ /app/visualizations/builder/[id]
+○ /changelog
+○ /contact
+○ /contributing
+○ /docs
+● /docs/[slug]
+○ /examples
+○ /features
 ○ /icon.svg
-○ /insights
-ƒ /insights/[id]
+○ /opengraph-image
+○ /pricing
+○ /roadmap
 ○ /robots.txt
 ○ /sitemap.xml
 ```
 
+The documentation route prerenders every slug listed in `src/lib/site/docs/`.
+
 ## Browser verification
 
-Browser checks were run against the development server with Chromium. They covered:
+Browser checks are run against the production server with Chromium and a temporary Playwright script. The script is not committed as an automated end-to-end suite.
 
-- Direct navigation to every route, including dynamic routes with unknown dataset ids.
+The checks cover:
+
+- Direct navigation to every public route and every workspace route.
 - Page titles for every route.
-- No horizontal overflow at 390 × 844 and 1440 × 900.
-- Mobile navigation drawer open/close and navigation to Analysis.
-- Light and dark theme toggle.
-- File import of a small CSV.
-- Clean pipeline step (filter rows) with a condition.
-- CSV export of the cleaned dataset, including row count.
-- Chart builder live preview rendering SVG output.
-- Insights generation with findings.
-- Dashboard creation, adding a chart component, and rendering the chart.
-- No browser console errors on the tested routes. The only observed error was the expected 404 response for an unknown URL.
+- Public navigation, active route states, and mobile navigation.
+- Documentation search, grouped navigation, mobile docs disclosure, previous/next links, and direct article URLs.
+- Legacy redirects: `/dataset` → `/app/datasets`, `/releases` → `/changelog`, `/docs/charts` → `/docs/visualizations`, `/docs/dashboards` → `/docs/reports`.
+- The shared 404 page for unknown routes.
+- Workspace empty states for `/app/datasets`, `/app/clean`, `/app/analysis`, `/app/visualizations`, `/app/insights`, and `/app/reports`.
+- Unknown dataset identifiers in dynamic workspace routes.
+- No horizontal overflow at 390 × 844 and 1440 × 1000.
+- Light and dark theme persistence.
+- Sample-data import and navigation through the main workspace routes.
+- No browser console errors on the tested routes, apart from the expected 404 response for the unknown-route check.
 
-These browser checks were executed manually with a temporary Playwright script and are not committed as an automated end-to-end suite.
+The final run should be repeated after any route, metadata, documentation, or package change.
 
 ## What is not covered
 
@@ -95,6 +113,7 @@ These browser checks were executed manually with a temporary Playwright script a
 - Coverage is not measured.
 - IndexedDB quota exhaustion and private-mode restrictions are handled in code but not simulated in tests.
 - Numviz visual regression is not tested. Chart rendering is verified by the presence of SVG output and by browser inspection.
+- Public site copy is verified by route rendering and manual review, not by snapshot tests.
 
 ## Adding tests
 
@@ -146,12 +165,15 @@ npm run start
 
 Then open the production server and check:
 
-- Home import and sample data.
+- Public home, features, docs index, a docs article, examples, changelog, roadmap, about, contact, pricing, and contributing.
+- Docs search and mobile docs navigation.
+- Workspace home import and sample data.
 - Dataset explorer.
 - Clean pipeline preview and apply.
 - Analysis profiles, grouping, and KPI.
-- Chart builder and saved charts.
+- Visualization builder and saved charts.
 - Insights actions.
-- Dashboard add/edit, JSON export/import, standalone HTML export, and print.
+- Report add/edit, JSON export/import, standalone HTML export, and print.
 - Light and dark themes.
 - Mobile navigation at a narrow viewport.
+- Legacy redirects and the shared 404 page.

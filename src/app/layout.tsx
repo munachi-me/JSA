@@ -1,11 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
-import { AppShell } from "@/components/shell/AppShell";
-import { DialogProvider } from "@/lib/providers/DialogProvider";
 import { ThemeProvider } from "@/lib/providers/ThemeProvider";
-import { ToastProvider } from "@/lib/providers/ToastProvider";
-import { WorkspaceProvider } from "@/lib/providers/WorkspaceProvider";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
@@ -19,20 +15,24 @@ export const metadata: Metadata = {
     template: "%s · JSA",
   },
   description:
-    "JSA is a local-first analytics workspace for importing tabular data, cleaning it, running statistical analysis with Numiq, and building charts and dashboards with Numviz.",
+    "JSA is a local-first analytics platform for importing tabular data, preparing it, analysing it with Numiq, and building visualizations and reports with Numviz.",
   applicationName: "JSA",
-  keywords: ["analytics", "data analysis", "statistics", "dashboards", "Numiq", "Numviz", "CSV"],
-  authors: [{ name: "JSA" }],
+  keywords: ["analytics", "data analysis", "statistics", "visualizations", "reports", "Numiq", "Numviz", "CSV", "local-first"],
+  authors: [{ name: "JSA", url: "https://github.com/munachi-me/JSA" }],
+  creator: "munachi-me",
+  publisher: "JSA",
+  category: "Analytics",
+  icons: { icon: "/icon.svg" },
   openGraph: {
     title: "JSA — JavaScript Analytics",
     description:
-      "A local-first analytics workspace: import data, clean it, analyse it with Numiq, and visualise it with Numviz.",
+      "A local-first analytics platform: import data, prepare it, analyse it with Numiq, and visualise it with Numviz.",
     type: "website",
     siteName: "JSA",
     url: "/",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "JSA — JavaScript Analytics",
     description: "Local-first analytics with Numiq and Numviz.",
   },
@@ -60,15 +60,7 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <ThemeProvider>
-          <WorkspaceProvider>
-            <DialogProvider>
-              <ToastProvider>
-                <AppShell>{children}</AppShell>
-              </ToastProvider>
-            </DialogProvider>
-          </WorkspaceProvider>
-        </ThemeProvider>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

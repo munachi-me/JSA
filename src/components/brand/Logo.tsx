@@ -30,12 +30,13 @@ export function LogoMark({ title, ...props }: LogoMarkProps) {
 }
 
 export interface BrandLockupProps {
+  readonly href?: string;
   readonly onClick?: () => void;
 }
 
-export function BrandLockup({ onClick }: BrandLockupProps) {
+export function BrandLockup({ href = "/", onClick }: BrandLockupProps) {
   return (
-    <Link href="/" className="brand-lockup" aria-label="JSA home" onClick={onClick}>
+    <Link href={href} className="brand-lockup" aria-label="JSA home" onClick={onClick}>
       <span className="brand-mark"><LogoMark /></span>
       <span className="brand-copy">
         <strong>JSA</strong>
