@@ -123,6 +123,16 @@ Fills defaults and normalizes a saved chart spec before rendering. Used by the c
 
 The `ChartSpec` type describes a saved chart: schema version, id, title, type, source, dimension, series, measures, axis fields, bins, KPI reference, filters, colors, legend, labels, tooltip, and axis titles. `validateSpec` reports missing or invalid fields.
 
+## Numviz configuration and export
+
+### `buildChartConfig(data: ChartData, spec: ChartSpec, mode: "light" | "dark", height?: number): ChartConfig | null`
+
+Maps JSA chart data to a Numviz `ChartConfig`. Returns `null` for table, KPI, and empty chart data, which have their own renderers. Shared by `ChartView.tsx` and the dashboard HTML exporter so live and exported charts use identical settings.
+
+### `buildDashboardHtml(dashboard: DashboardDoc, dataset: WorkspaceDataset, filterValues?: FilterValues): string`
+
+Renders a dashboard to a single standalone HTML document. Charts use `createChart(...).toSVG()`, tables use `createTable(...).toHTML()`, and KPIs use `createMetric(...)`. Dashboard filter conditions are applied before rendering. The function is browser-only and does not send dataset contents to the server.
+
 ## Domain engine
 
 ### `src/lib/engine/dataset.ts`
