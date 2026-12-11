@@ -22,10 +22,20 @@ export function DocsArticle({ doc, prev, next }: { readonly doc: DocPage; readon
         <h1>{doc.title}</h1>
         <p>{doc.summary}</p>
         <div className="docs-meta">
-          <span><BookOpen size={13} aria-hidden /> JSA guide</span>
+          <span><BookOpen size={13} aria-hidden /> {doc.group === "Tutorials" ? "Step-by-step tutorial" : "JSA guide"}</span>
           <span><Check size={13} aria-hidden /> Current implementation</span>
         </div>
       </header>
+      {doc.sections.length > 2 ? (
+        <nav className="docs-toc" aria-label="On this page">
+          <strong>On this page</strong>
+          <ol>
+            {doc.sections.map((section) => (
+              <li key={section.heading}><a href={`#${sectionId(section.heading)}`}>{section.heading}</a></li>
+            ))}
+          </ol>
+        </nav>
+      ) : null}
       <div className="docs-prose">
         {doc.sections.map((section) => (
           <section key={section.heading} id={sectionId(section.heading)}>

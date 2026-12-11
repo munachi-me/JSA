@@ -30,9 +30,9 @@ Use it from every public `page.tsx` so canonical and social metadata stay consis
 
 Defines the documentation contracts:
 
-- `DocGroup` — `"Start here" | "Workspace" | "Reference"`.
-- `DocSection` — heading, optional paragraphs, code block, and note.
-- `DocPage` — slug, title, description, group, optional read time, and sections.
+- `DocGroup` — `"Start here" | "Tutorials" | "Workspace" | "Reference"`.
+- `DocSection` — heading, body paragraphs, optional code block, and optional note.
+- `DocPage` — slug, title, summary, group, and sections.
 - `DOC_GROUPS` — the display order for groups.
 
 ### `src/lib/site/docs/index.ts`

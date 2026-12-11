@@ -40,7 +40,7 @@ The tests use the real Numiq package. They do not mock the analytical engine.
 
 `npm run build` runs the Next.js production build with Turbopack. The latest verification produced:
 
-- 37 generated pages across public, documentation, and workspace routes.
+- 43 generated pages across public, documentation, and workspace routes.
 - Static public pages and static documentation articles.
 - Dynamic workspace routes for dataset-specific pages.
 - No type errors.
@@ -94,13 +94,13 @@ The checks cover:
 - Direct navigation to every public route and every workspace route.
 - Page titles for every route.
 - Public navigation, active route states, and mobile navigation.
-- Documentation search, grouped navigation, mobile docs disclosure, previous/next links, and direct article URLs.
+- Documentation search, grouped navigation, mobile docs disclosure, previous/next links, direct article URLs, tutorial articles, core concepts, and on-page tables of contents.
 - Legacy redirects: `/dataset` → `/app/datasets`, `/releases` → `/changelog`, `/docs/charts` → `/docs/visualizations`, `/docs/dashboards` → `/docs/reports`.
 - The shared 404 page for unknown routes.
 - Workspace empty states for `/app/datasets`, `/app/clean`, `/app/analysis`, `/app/visualizations`, `/app/insights`, and `/app/reports`.
 - Unknown dataset identifiers in dynamic workspace routes.
 - No horizontal overflow at 390 × 844 and 1440 × 1000.
-- Light and dark theme persistence.
+- Light and dark theme persistence, including the themed scrollbar color and thin scrollbar width.
 - Sample-data import and navigation through the main workspace routes.
 - No browser console errors on the tested routes, apart from the expected 404 response for the unknown-route check.
 

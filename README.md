@@ -18,7 +18,7 @@ The analytics engine is **Numiq** (`@munachi-me/numiq`) and the visualization en
 | Surface | Routes | Purpose |
 | --- | --- | --- |
 | Public site | `/`, `/features`, `/docs`, `/examples`, `/changelog`, `/roadmap`, `/about`, `/contact`, `/pricing`, `/contributing` | Explain the product, document the workflow, and route people into the workspace. |
-| Documentation | `/docs` and `/docs/[slug]` | A searchable, typed documentation system covering the workspace, architecture, packages, deployment, and contribution. |
+| Documentation | `/docs` and `/docs/[slug]` | A searchable, typed documentation system with core concepts, step-by-step tutorials, workspace guides, architecture, packages, deployment, and contribution. |
 | Workspace | `/app`, `/app/datasets`, `/app/clean`, `/app/analysis`, `/app/visualizations`, `/app/insights`, `/app/reports`, `/app/settings` | Import, prepare, analyse, visualize, review, and report on local data. |
 
 The workspace is intentionally isolated under `/app`. It is excluded from `robots.txt` and the sitemap because it is a private, browser-local tool with no server-side data or accounts.
@@ -235,6 +235,7 @@ Set `NEXT_PUBLIC_SITE_URL` in the hosting environment for correct canonical and 
 - [Developer guide](docs/DEVELOPER_GUIDE.md)
 - [Package integration](docs/PACKAGES.md)
 - [Feature guide](docs/FEATURES.md)
+- [In-app documentation and tutorials](https://github.com/munachi-me/JSA/tree/main/src/lib/site/docs)
 - [Internal API reference](docs/API.md)
 - [Testing](docs/TESTING.md)
 - [Deployment](docs/DEPLOYMENT.md)

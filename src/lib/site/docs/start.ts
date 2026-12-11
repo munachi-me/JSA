@@ -39,6 +39,75 @@ export const START_DOCS: readonly DocPage[] = [
     ],
   },
   {
+    slug: "concepts",
+    group: "Start here",
+    title: "Core concepts",
+    summary: "The objects JSA creates, how they relate, and which one to edit when a result changes.",
+    sections: [
+      {
+        heading: "Dataset",
+        body: [
+          "A dataset is the imported table plus its column metadata, cleaning pipeline, saved analyses, KPIs, charts, insights and reports. Importing a file creates a new dataset. Opening the sample data also creates a dataset.",
+          "The original import is kept as the source of truth. Cleaning runs on a copy, so the original rows and column types remain available for comparison and export.",
+        ],
+      },
+      {
+        heading: "Pipeline step",
+        body: [
+          "A pipeline step is one named transformation, such as Filter rows, Trim whitespace or Change column type. Steps run from top to bottom and record how many rows existed before and after each step.",
+          "The active dataset is the original import after the current pipeline. Reordering or removing a step recalculates every analysis, chart and report that depends on the dataset.",
+        ],
+      },
+      {
+        heading: "Analysis and result",
+        body: [
+          "An analysis is a reusable definition: dimensions, measures, filters, sort order and an optional limit. A result is the table produced when that definition runs against the current dataset.",
+          "Saving an analysis keeps the definition, not a frozen copy of the numbers. That is why a saved result can change after the pipeline changes.",
+        ],
+      },
+      {
+        heading: "KPI",
+        body: [
+          "A KPI is one aggregate or a ratio of two aggregates, each with its own filters. It can include a format, currency, precision, target and target direction.",
+          "KPIs are reusable references. A chart, report or insight can point to the same KPI definition instead of duplicating the calculation.",
+        ],
+      },
+      {
+        heading: "Visualization",
+        body: [
+          "A visualization is a saved chart specification. It selects a data source, chart type, categories, measure and presentation options. Numviz renders the preview and the report output from that specification.",
+          "A visualization stores the specification, not a screenshot. The preview is recalculated from the current dataset and the saved analysis.",
+        ],
+      },
+      {
+        heading: "Insight",
+        body: [
+          "An insight is a rule-based observation produced from the current dataset and analysis results. It has a title, detail, severity and status.",
+          "Insights are starting points for review, not proof. Open the underlying chart or analysis before treating an observation as a conclusion.",
+        ],
+      },
+      {
+        heading: "Report",
+        body: [
+          "A report is a layout of references to charts, KPIs, filters, text blocks and insights. It is the presentation layer, not a second analytical engine.",
+          "Reports stay live: changing a saved chart or KPI updates the report the next time it renders. Exporting a report produces a portable bundle or a standalone HTML file.",
+        ],
+      },
+      {
+        heading: "Storage and export",
+        body: [
+          "The workspace is stored in IndexedDB in the current browser profile. There is no JSA server-side account or cloud sync.",
+          "A dataset export contains data. A report bundle contains report definitions and referenced definitions. A standalone HTML report can contain the underlying data, so treat it as a data-sharing action.",
+        ],
+        callout: {
+          tone: "warning",
+          title: "Know what leaves the browser",
+          body: "Dataset CSV, report bundles and standalone HTML files are copies. Check who is authorized to see the data before sharing any export.",
+        },
+      },
+    ],
+  },
+  {
     slug: "quick-start",
     group: "Start here",
     title: "Quick start",

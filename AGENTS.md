@@ -85,7 +85,7 @@ Run typecheck, lint, tests, and build before reporting completion.
 
 - Vitest runs in Node with `vitest.config.mts`.
 - Unit suite: 4 files, 22 tests.
-- Production build: 37 pages across public, docs, and workspace routes.
+- Production build: 43 pages across public, docs, and workspace routes.
 - Browser checks are run with Chromium/Playwright against the production server; the script is not committed.
 - Browser checks cover all public and workspace routes, redirects, 404, docs search, themes, mobile navigation, and sample-data import.
 - `npm audit` reports 0 vulnerabilities after upgrading Vitest to 5.x.

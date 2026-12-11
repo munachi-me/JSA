@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Compass, Wrench } from "lucide-react";
+import { ArrowRight, BookOpen, Compass, GraduationCap, Wrench } from "lucide-react";
 import { DOCS, DOC_GROUPS } from "@/lib/site/docs";
 import { pageMetadata } from "@/lib/site/metadata";
 
 export const metadata: Metadata = pageMetadata({
   title: "Documentation",
-  description: "JSA documentation: quick start, importing data, preparation, Numiq analysis, Numviz visualizations, reports, exports and architecture.",
+  description: "JSA documentation and tutorials: quick start, core concepts, data preparation, Numiq analysis, Numviz charts, reports, exports and architecture.",
   path: "/docs",
   keywords: ["JSA documentation", "Numiq docs", "Numviz docs", "analytics guide"],
 });
 
 const GROUP_ICONS = {
   "Start here": Compass,
+  Tutorials: GraduationCap,
   Workspace: BookOpen,
   Reference: Wrench,
 } as const;
@@ -23,9 +24,10 @@ export default function DocsIndexPage() {
       <header className="docs-index-head">
         <span className="eyebrow"><span className="eyebrow-dot" />Documentation</span>
         <h1>Learn the workflow, then verify the result.</h1>
-        <p>Practical guides for the public site, the local-first workspace, and the Numiq and Numviz integration that powers analysis and visualization.</p>
+        <p>Explanatory guides, step-by-step tutorials and reference material for the local-first workspace, Numiq analysis and Numviz visualization.</p>
         <div className="docs-index-actions">
           <Link href="/docs/quick-start" className="btn btn-primary btn-md">Start with the quick start <ArrowRight size={14} aria-hidden /></Link>
+          <Link href="/docs/tutorial-first-analysis" className="btn btn-secondary btn-md"><GraduationCap size={14} aria-hidden /> Browse tutorials</Link>
           <Link href="/docs/architecture" className="btn btn-secondary btn-md">Read the architecture</Link>
         </div>
       </header>

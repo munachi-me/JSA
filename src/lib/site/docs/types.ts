@@ -1,4 +1,4 @@
-export const DOC_GROUPS = ["Start here", "Workspace", "Reference"] as const;
+export const DOC_GROUPS = ["Start here", "Tutorials", "Workspace", "Reference"] as const;
 export type DocGroup = (typeof DOC_GROUPS)[number];
 
 export interface DocSection {

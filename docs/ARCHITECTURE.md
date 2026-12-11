@@ -191,7 +191,7 @@ WorkspaceEntry (source dataset + pipeline + saved work)
 Public documentation is data-driven and typed:
 
 - `src/lib/site/docs/types.ts` defines `DocPage`, `DocSection`, `DocGroup`, and the group order.
-- `src/lib/site/docs/workspace-data.ts`, `workspace-analysis.ts`, `workspace-reporting.ts`, `reference-platform.ts`, and `reference-contributing.ts` hold the article content.
+- `src/lib/site/docs/start.ts`, `tutorials.ts`, `workspace-data.ts`, `workspace-analysis.ts`, `workspace-reporting.ts`, `reference-platform.ts`, and `reference-contributing.ts` hold the article content.
 - `src/lib/site/docs/index.ts` combines the modules into `DOCS`, `DOCS_BY_SLUG`, and `DOC_GROUPS`. The docs route computes previous/next links, and `DocsNav` groups articles by `DocPage.group`.
 - `src/app/(site)/docs/[slug]/page.tsx` uses `generateStaticParams` to prerender every article and `generateMetadata` for per-article SEO.
 - `DocsNav` adds client-side search and a mobile disclosure menu; the article body remains server-rendered.

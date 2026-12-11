@@ -135,7 +135,7 @@ When changing a public claim, update the typed content module first, then the ma
 
 1. Add a `DocPage` entry to the relevant `src/lib/site/docs/*.ts` module.
 2. Use a stable, lowercase, kebab-case `slug`.
-3. Set `group` to one of `Start here`, `Workspace`, or `Reference`.
+3. Set `group` to one of `Start here`, `Tutorials`, `Workspace`, or `Reference`.
 4. Include a title, description, and sections with optional code blocks and notes.
 5. The docs route uses `generateStaticParams`, so the article is prerendered automatically.
 6. Update the corresponding Markdown file under `docs/` when the article documents developer-facing behavior.

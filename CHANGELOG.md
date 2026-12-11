@@ -2,6 +2,27 @@
 
 All notable changes to JSA are recorded here.
 
+## Unreleased
+
+### Added
+
+- Tutorials group in the public documentation: first analysis, cleaning pipeline, trustworthy charts, report assembly, and result verification.
+- Core concepts guide explaining datasets, pipeline steps, analyses, KPIs, visualizations, insights, reports, and exports.
+- On-page table of contents for documentation articles with more than two sections.
+- Themed scrollbar styling for WebKit and Firefox, including stable gutters on tables, column lists, documentation navigation, report widgets, and code blocks.
+
+### Changed
+
+- Documentation index now links directly to tutorials and describes the expanded guide set.
+- Documentation counts and module references in the README, architecture, API, developer guide, feature guide, testing guide, and AGENTS notes reflect the new articles.
+
+### Verification
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed.
+- `npm test` — 4 files, 22 tests passed.
+- `npm run build` — passed; 43 generated pages across public, docs, and workspace routes.
+
 ## 2.1.0 — Unified public site, documentation, and workspace
 
 ### Added

@@ -8,7 +8,7 @@ The public site is the product's front door and documentation home.
 
 - `/` introduces JSA, the local-first model, the four-step workflow, and the Numiq/Numviz boundary.
 - `/features` lists the full capability set and the engine responsible for each area.
-- `/docs` provides grouped, searchable documentation with previous/next navigation.
+- `/docs` provides grouped, searchable documentation with an on-page table of contents, previous/next navigation, explanatory guides and step-by-step tutorials.
 - `/examples` shows worked analysis questions and the steps used to answer them.
 - `/changelog` records product progress.
 - `/roadmap` explains current direction and current limits.
