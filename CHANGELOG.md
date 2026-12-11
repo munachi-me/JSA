@@ -7,7 +7,7 @@ All notable changes to JSA are recorded here.
 ### Added
 
 - Next.js 16 App Router application with TypeScript strict mode.
-- Root layout with metadata, Open Graph, Twitter cards, viewport theme colors, and a no-flash theme bootstrap.
+- Root layout with metadata, Open Graph, Twitter cards, viewport theme colors, a no-flash theme bootstrap, and Inter through `next/font`.
 - Route-level loading, error, global error, and not-found pages.
 - `@munachi-me/numiq` 2.0.3 as the analytical engine.
 - `@munachi-me/numviz` 1.0.2 as the visualization engine.
@@ -17,6 +17,8 @@ All notable changes to JSA are recorded here.
 - Light and dark themes with persisted preference.
 - Responsive navigation with an off-canvas mobile drawer.
 - Dashboard edit-layout mode with explicit move, resize, rename, duplicate, and remove controls.
+- Standalone dashboard HTML export rendered through Numviz chart, table, and metric factories.
+- `sitemap.xml` and `robots.txt` route handlers.
 - Documentation set: architecture, developer guide, package integration, feature guide, internal API, testing, deployment, history, and contributing.
 - Vitest configuration and unit tests for analytics, pipeline, dashboard, and Numiq integration.
 
@@ -60,7 +62,7 @@ All notable changes to JSA are recorded here.
 
 - `npm run typecheck` — passed.
 - `npm run lint` — passed.
-- `npm test` — 4 files, 21 tests passed.
+- `npm test` — 4 files, 22 tests passed.
 - `npm run build` — passed; 13 static routes generated plus dynamic dataset routes.
 - Browser checks — all routes, both themes, mobile navigation, import, cleaning, export, charts, insights, and dashboards; no console errors on tested routes.
 

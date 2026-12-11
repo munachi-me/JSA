@@ -3,6 +3,7 @@ import { buildChartData } from "@/lib/analytics/chartData";
 import { makeSpec, normalizeSpec } from "@/lib/analytics/chartSpec";
 import { generateInsights } from "@/lib/analytics/insights";
 import { computeKpi, correlation, describeColumn, flagOutlierValues, periodKeys, runAnalysis } from "@/lib/analytics/numiq";
+import { buildChartConfig } from "@/lib/analytics/numvizConfig";
 import { createDataset } from "@/lib/engine/dataset";
 import { aggregate } from "@/lib/analytics/numiq";
 import type { WorkspaceDataset } from "@/lib/engine/types";
@@ -121,6 +122,26 @@ describe("Numviz-ready chart data", () => {
     expect(data.points).toHaveLength(2);
     expect(data.total).toBe(600);
     expect(data.points.find((point) => point.label === "North")?.value).toBe(400);
+  });
+
+  it("maps category data to a shared Numviz config", () => {
+    const dataset = workspace();
+    const spec = normalizeSpec(dataset, makeSpec({
+      type: "bar",
+      title: "Revenue by region",
+      dimension: "c0",
+      measures: [{ op: "sum", column: "c1", as: "total" }],
+    }));
+    const data = buildChartData(dataset, spec);
+    const config = buildChartConfig(data, spec, "light", 320);
+    expect(config?.type).toBe("bar");
+    expect(config?.x).toBe("label");
+    expect(config?.y).toBe("value");
+    expect(config?.height).toBe(320);
+    expect(config?.data).toEqual([
+      { label: "North", value: 400 },
+      { label: "South", value: 200 },
+    ]);
   });
 
   it("generates evidence-based insights", () => {

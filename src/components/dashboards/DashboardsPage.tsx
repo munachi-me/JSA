@@ -8,6 +8,7 @@ import {
   BarChart3,
   Copy,
   Download,
+  FileCode2,
   FileJson,
   Filter,
   LayoutDashboard,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { buildChartData } from "@/lib/analytics/chartData";
+import { buildDashboardHtml } from "@/lib/analytics/dashboardExport";
 import { normalizeSpec } from "@/lib/analytics/chartSpec";
 import { computeKpi } from "@/lib/analytics/numiq";
 import { generateInsights } from "@/lib/analytics/insights";
@@ -43,7 +45,7 @@ import { useActiveDataset } from "@/lib/hooks/useActiveDataset";
 import { useDialogs } from "@/lib/providers/DialogProvider";
 import { useToast } from "@/lib/providers/ToastProvider";
 import { useWorkspace } from "@/lib/providers/WorkspaceProvider";
-import { clamp, downloadJson } from "@/lib/utils";
+import { clamp, downloadJson, downloadText } from "@/lib/utils";
 import { Button, Card, EmptyState, Field, InlineAlert, PageHeader, SectionHeader, Select, StatCard } from "@/components/ui/primitives";
 import { ChartView } from "@/components/charts/ChartView";
 import { KpiCard } from "@/components/charts/KpiCard";
@@ -180,6 +182,17 @@ function DashboardsWorkspace({ dataset }: { readonly dataset: NonNullable<Return
     toast("Dashboard bundle exported.", "success");
   };
 
+  const exportHtml = (): void => {
+    if (!dashboard) return;
+    try {
+      const html = buildDashboardHtml(dashboard, dataset, filterValues);
+      downloadText(html, `${dashboard.title.replace(/[^\w.-]+/g, "-")}-dashboard.html`, "text/html;charset=utf-8;");
+      toast("Dashboard HTML exported.", "success");
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Could not export this dashboard as HTML.", "error");
+    }
+  };
+
   const importDashboard = async (file: File | undefined): Promise<void> => {
     if (!file) return;
     try {
@@ -260,6 +273,7 @@ function DashboardsWorkspace({ dataset }: { readonly dataset: NonNullable<Return
             <Button onClick={() => { setEditing(true); setShowAdd((value) => !value); }}><Settings2 size={15} aria-hidden /> Add component</Button>
             <Button onClick={() => setEditing((value) => !value)}>{editing ? "Done editing" : "Edit layout"}</Button>
             <Button onClick={exportDashboard}><Download size={15} aria-hidden /> Export</Button>
+            <Button onClick={exportHtml}><FileCode2 size={15} aria-hidden /> HTML</Button>
             <Button onClick={() => importInput.current?.click()}><Upload size={15} aria-hidden /> Import</Button>
             <Button onClick={() => window.print()}><Printer size={15} aria-hidden /> Print</Button>
           </>

@@ -139,8 +139,8 @@ Dashboards are live views of saved charts, tables, KPIs, filters, text, and insi
 - Add chart, table, KPI, filter, text, or saved insight components.
 - Edit layout mode: move, resize, rename, duplicate, and remove components.
 - Dashboard-level filters that apply to every chart and KPI.
-- Rename, delete, export, import, and print.
-- Import/export uses portable JSON.
+- Rename, delete, export JSON, export a standalone HTML snapshot, import, and print.
+- Import/export uses portable JSON. HTML export renders the current dashboard through Numviz into a single file with inline SVG charts and tables.
 - Print uses the browser print dialog with print-specific styles.
 
 Dashboard widgets recalculate from the current dataset. A saved chart reference that no longer exists shows a warning instead of a broken chart.
@@ -183,6 +183,6 @@ CSV export includes a UTF-8 byte-order mark and CRLF line endings for spreadshee
 
 - Data is stored per browser origin. A different host or port does not share datasets.
 - There is no server-side sync, account system, or collaboration.
-- The interactive/static standalone HTML dashboard exporters from the legacy Vite versions are not part of the Next.js application. Dashboard JSON import/export and browser printing are supported.
+- Dashboard HTML export is a static snapshot. It does not include interactive filters or client-side recalculation; use the live dashboard for that. Dashboard JSON import/export and browser printing remain available.
 - Numviz determines which chart types are available. JSA maps its chart types to the supported Numviz types and does not add a second renderer.
 - The Vitest suite covers pure logic, not React rendering. Browser verification is documented in [TESTING.md](TESTING.md).

@@ -11,7 +11,7 @@ The application runs entirely in the browser. Datasets and workspace state are s
 - **Analyse** columns with descriptive statistics, distributions, correlations, grouped summaries, and reusable KPI definitions.
 - **Visualise** results as bar, grouped bar, stacked bar, horizontal bar, line, area, pie, doughnut, scatter, and histogram charts, plus data tables.
 - **Generate insights** from rule-based checks: data quality, group comparisons, unusual values, concentration, correlation, and period changes. Every finding carries its evidence and limitations.
-- **Build dashboards** with a 12-column responsive grid containing charts, tables, KPIs, filters, text blocks, and saved insights. Dashboards can be exported, imported, and printed.
+- **Build dashboards** with a 12-column responsive grid containing charts, tables, KPIs, filters, text blocks, and saved insights. Dashboards can be exported as portable JSON, exported as a standalone HTML snapshot, imported, and printed.
 - **Export** cleaned or original datasets as CSV or JSON from the global export menu.
 - **Work in light or dark theme** with responsive desktop, tablet, and mobile navigation.
 

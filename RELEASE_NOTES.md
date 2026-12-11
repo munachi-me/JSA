@@ -46,7 +46,7 @@ JSA 2.0.0 replaces the Vite + React + JavaScript application with a Next.js 16 A
 | --- | --- |
 | `npm run typecheck` | Passed |
 | `npm run lint` | Passed |
-| `npm test` | 4 files, 21 tests passed |
+| `npm test` | 4 files, 22 tests passed |
 | `npm run build` | Passed; 13 static routes plus dynamic dataset routes |
 | `npm audit` | 0 vulnerabilities |
 | Browser routes | All routes loaded; direct dynamic URLs with unknown ids show empty states |
@@ -74,5 +74,5 @@ JSA 2.0.0 replaces the Vite + React + JavaScript application with a Next.js 16 A
 - The Vitest suite covers pure logic, not React rendering; browser checks are manual and not committed as an E2E suite.
 - No coverage measurement.
 - Numviz determines supported chart types; JSA does not add a second renderer.
-- Legacy standalone HTML dashboard export is not implemented.
+- Dashboard HTML export is a static Numviz-rendered snapshot; interactive filters and client-side recalculation are not embedded.
 - Legacy dashboard JSON may need repair on import; validation errors are reported.

@@ -69,13 +69,13 @@ Run typecheck, lint, tests, and build before reporting completion.
 ## Verification notes
 
 - Vitest runs in Node with `vitest.config.mts`.
-- Unit suite: 4 files, 21 tests.
+- Unit suite: 4 files, 22 tests.
 - Browser checks were run with Chromium/Playwright against the dev server; the script is not committed.
 - `npm audit` reports 0 vulnerabilities after upgrading Vitest to 5.x.
 
 ## Known limitations
 
 - Data is local to the browser origin; no sync or accounts.
-- Legacy standalone HTML dashboard exporters are not part of the Next.js app.
+- Dashboard HTML export is a static Numviz-rendered snapshot; it does not include interactive filters or client-side recalculation.
 - React rendering is not covered by the Vitest suite.
 - Numviz determines supported chart types; do not add another chart library.

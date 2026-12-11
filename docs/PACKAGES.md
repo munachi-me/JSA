@@ -176,7 +176,7 @@ The React entry point is `@munachi-me/numviz/react`. The root entry point export
 
 ### Chart configuration
 
-`src/components/charts/ChartView.tsx` builds a `ChartConfig`:
+`src/lib/analytics/numvizConfig.ts` builds a `ChartConfig`; `ChartView.tsx` and the dashboard HTML exporter share it:
 
 ```tsx
 const config = {
@@ -205,7 +205,7 @@ const config = {
 return <Chart {...config} />;
 ```
 
-The wrapper handles single-series, multi-series, scatter, and histogram shapes separately. The chart library never receives JSA's internal dataset; it receives only render-ready arrays.
+The builder handles single-series, multi-series, scatter, and histogram shapes separately. The chart library never receives JSA's internal dataset; it receives only render-ready arrays. The same configuration feeds the React `<Chart>` component and the browser-side HTML exporter, so a saved chart and its exported snapshot use identical Numviz settings.
 
 ### Tables
 
@@ -230,7 +230,17 @@ The wrapper handles single-series, multi-series, scatter, and histogram shapes s
 />
 ```
 
-The exact prop set is defined by Numviz's `Metric` component. JSA wraps it in `KpiCard.tsx` so KPI formatting and status logic stay in one place.
+The exact prop set is defined by Numviz's `Metric` component. JSA wraps it in `KpiCard.tsx` so KPI formatting and status logic stay in one place. The dashboard HTML exporter uses the root `createMetric` factory for the same purpose.
+
+### Standalone dashboard export
+
+`src/lib/analytics/dashboardExport.ts` uses the root factories to produce a single HTML file:
+
+```ts
+import { createChart, createMetric, createTable } from "@munachi-me/numviz";
+```
+
+It renders each saved chart with `createChart(...).render(host).toSVG()`, each table with `createTable(...).toHTML()`, and each KPI with `createMetric(...)`. The resulting file is self-contained apart from the system font stack. Export runs in the browser, so no dataset is sent to the server.
 
 ### Numviz limitations
 

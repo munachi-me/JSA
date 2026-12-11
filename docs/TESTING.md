@@ -19,12 +19,12 @@ Current suite:
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `src/lib/engine/__tests__/analytics.test.ts` | 9 | Descriptive profiles, grouping and aggregation, filtered/sorted/limited analyses, ratio KPIs, Pearson correlation, date bucketing, IQR outlier flags, chart data, evidence-based insights |
+| `src/lib/engine/__tests__/analytics.test.ts` | 10 | Descriptive profiles, grouping and aggregation, filtered/sorted/limited analyses, ratio KPIs, Pearson correlation, date bucketing, IQR outlier flags, chart data, shared Numviz config mapping, evidence-based insights |
 | `src/lib/engine/__tests__/pipeline.test.ts` | 6 | Row filtering, median fill, calculated columns, deduplication, sorting with missing values, per-step pipeline reporting |
 | `src/lib/engine/__tests__/dashboard.test.ts` | 3 | Non-overlapping placement, component addition and validation, rejection of components without required references |
 | `src/lib/analytics/__tests__/numiq.test.ts` | 3 | CSV parsing into a typed dataset, CSV round-trip, JSON row-object export |
 
-Result during the migration verification: **4 files passed, 21 tests passed**.
+Result during the migration verification: **4 files passed, 22 tests passed**.
 
 The tests use the real Numiq package. They do not mock the analytical engine.
 
@@ -152,6 +152,6 @@ Then open the production server and check:
 - Analysis profiles, grouping, and KPI.
 - Chart builder and saved charts.
 - Insights actions.
-- Dashboard add/edit/export/import/print.
+- Dashboard add/edit, JSON export/import, standalone HTML export, and print.
 - Light and dark themes.
 - Mobile navigation at a narrow viewport.

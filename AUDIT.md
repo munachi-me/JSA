@@ -141,7 +141,7 @@ Not carried forward: the legacy standalone static/interactive HTML dashboard exp
 - Responsive 12-column dashboard grid.
 - Keyboard-accessible controls and `aria-current` navigation.
 - Reduced-motion support.
-- Print styles for dashboards.
+- Print styles and standalone HTML snapshot export for dashboards.
 
 ## 10. Verification results
 
@@ -150,7 +150,7 @@ Commands executed:
 ```text
 npm run typecheck   → exit 0
 npm run lint        → exit 0
-npm test            → 4 files, 21 tests passed
+npm test            → 4 files, 22 tests passed
 npm run build       → exit 0; 13 static routes plus dynamic routes
 npm audit           → 0 vulnerabilities
 ```
@@ -204,7 +204,7 @@ Removed: Vite, React Router DOM, `jsdom`, and legacy build configuration.
 - The Vitest suite covers pure logic, not React rendering. Browser checks are manual and not committed as an E2E suite.
 - No coverage measurement.
 - Numviz determines supported chart types; unsupported types are not added through a second renderer.
-- Legacy standalone HTML dashboard exporters are not implemented.
+- Dashboard HTML export is a static snapshot. It includes Numviz-rendered SVG charts and tables, but not interactive filters or client-side recalculation.
 - Dashboard JSON from legacy versions may require repair on import; the validator reports errors.
 - IndexedDB quota exhaustion is reported but not simulated in tests.
 - The repository's latest legacy version was `0.5.2`, not the `0.2.65` named in the task brief; the migration used the actual latest directory.

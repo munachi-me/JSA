@@ -29,6 +29,7 @@ The legacy application used JavaScript, React 18, React Router DOM, Vite 5, and 
 - Routing uses file-system routes with dynamic `[id]` segments.
 - Numiq replaces the local analytical implementation for parsing, profiles, aggregation, correlation, outliers, period helpers, and export.
 - Numviz replaces the hand-written SVG chart renderer for charts, tables, and metric cards.
+- Dashboard HTML export is restored as a static snapshot rendered through Numviz SVG, tables, and metric factories.
 - The UI is a redesigned, responsive SaaS workspace with light and dark themes.
 - Documentation now describes the Next.js application and its package integration.
 

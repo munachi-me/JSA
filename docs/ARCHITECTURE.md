@@ -86,6 +86,8 @@ State and orchestration
 Analytics integration
   src/lib/analytics/numiq.ts
   src/lib/analytics/insights.ts
+  src/lib/analytics/numvizConfig.ts
+  src/lib/analytics/dashboardExport.ts
 
 Local domain engine
   src/lib/engine/dataset.ts
@@ -133,10 +135,15 @@ WorkspaceEntry (source dataset + pipeline + saved work)
       │        ▼
       │   ChartData (points, series, table rows, KPI value)
       │
-      └── buildInsights()
+      ├── buildInsights()
+      │        │
+      │        ▼
+      │   Insight[] with evidence and limitations
+      │
+      └── buildDashboardHtml()
                │
                ▼
-          Insight[] with evidence and limitations
+          Standalone HTML (Numviz SVG charts, tables, metric cards)
 ```
 
 `WorkspaceProvider` converts a stored source dataset and its pipeline into a `WorkspaceDataset` on every relevant change. Feature components consume that derived object. Saved analyses, KPIs, charts, dashboards, and insights are stored alongside the pipeline in the same workspace entry.
