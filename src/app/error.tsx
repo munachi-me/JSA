@@ -16,6 +16,7 @@ export default function ErrorPage({ error, reset }: { readonly error: Error & { 
         <div className="row" style={{ marginTop: 18 }}>
           <button type="button" className="btn btn-primary btn-md" onClick={reset}><RotateCcw size={15} aria-hidden /> Try again</button>
           <Link href="/" className="btn btn-secondary btn-md">Go home</Link>
+          <Link href="/app" className="btn btn-secondary btn-md">Open JSA</Link>
         </div>
       </div>
     </div>

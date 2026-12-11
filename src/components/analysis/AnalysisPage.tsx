@@ -228,8 +228,8 @@ function AnalysisWorkspace({ dataset }: { readonly dataset: NonNullable<ReturnTy
         description="Profile columns, compare groups, build reusable KPIs and export reproducible analysis reports."
         actions={
           <>
-            <Link href={`/clean/${dataset.id}`} className="btn btn-secondary btn-md"><SlidersHorizontal size={15} aria-hidden /> Clean data</Link>
-            <Link href={`/charts/${dataset.id}`} className="btn btn-primary btn-md"><BarChart3 size={15} aria-hidden /> Charts <ArrowRight size={14} aria-hidden /></Link>
+            <Link href={`/app/clean/${dataset.id}`} className="btn btn-secondary btn-md"><SlidersHorizontal size={15} aria-hidden /> Clean data</Link>
+            <Link href={`/app/visualizations/${dataset.id}`} className="btn btn-primary btn-md"><BarChart3 size={15} aria-hidden /> Charts <ArrowRight size={14} aria-hidden /></Link>
           </>
         }
       />
@@ -258,9 +258,9 @@ function AnalysisWorkspace({ dataset }: { readonly dataset: NonNullable<ReturnTy
               {suggestion.action === "correlation" ? (
                 <Button size="sm" onClick={() => { setCorrelationX(suggestion.x ?? ""); setCorrelationY(suggestion.y ?? ""); document.getElementById("correlation-tool")?.scrollIntoView({ behavior: "smooth" }); }}>{suggestion.actionLabel}</Button>
               ) : null}
-              {suggestion.action === "chart" ? <Link href={`/chart-builder/${dataset.id}`} className="btn btn-secondary btn-sm">Open chart builder</Link> : null}
+              {suggestion.action === "chart" ? <Link href={`/app/visualizations/builder/${dataset.id}`} className="btn btn-secondary btn-sm">Open chart builder</Link> : null}
               {suggestion.action === "dataset" || suggestion.action === "clean" ? (
-                <Link href={suggestion.action === "clean" ? `/clean/${dataset.id}` : `/dataset/${dataset.id}`} className="btn btn-secondary btn-sm">{suggestion.actionLabel}</Link>
+                <Link href={suggestion.action === "clean" ? `/app/clean/${dataset.id}` : `/app/datasets/${dataset.id}`} className="btn btn-secondary btn-sm">{suggestion.actionLabel}</Link>
               ) : null}
             </article>
           ))}
@@ -415,7 +415,7 @@ function AnalysisWorkspace({ dataset }: { readonly dataset: NonNullable<ReturnTy
             {kpiError ? <InlineAlert tone="error">{kpiError}</InlineAlert> : null}
             <div className="row">
               <Button variant="primary" onClick={submitKpi}>{editingKpiId ? "Save changes" : "Save KPI"}</Button>
-              <span className="muted small">Saved KPIs keep their IDs, so dashboard references stay intact.</span>
+              <span className="muted small">Saved KPIs keep their IDs, so report references stay intact.</span>
             </div>
           </div>
           <aside className="kpi-preview">

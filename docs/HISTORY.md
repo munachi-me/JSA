@@ -1,6 +1,6 @@
 # History
 
-JSA began as a Node.js command-line data-table toolkit and grew into a browser analytics workspace. The pre-Next.js repository kept each release in its own `jsa-v*` directory. During the 2.0.0 migration, the latest legacy directory present in the repository (`jsa-v0.5.2`) was moved to the repository root, and the historical directories were removed. This document preserves the milestones without broken links.
+JSA began as a Node.js command-line data-table toolkit and grew into a browser analytics workspace. The pre-Next.js repository kept each release in its own `jsa-v*` directory. During the 2.0.0 migration, the latest legacy directory present in the repository (`jsa-v0.5.2`) was moved to the repository root, and the historical directories were removed. The 2.1.0 release consolidated the public website and documentation into the same application as the workspace. This document preserves the milestones without broken links.
 
 ## Legacy timeline
 
@@ -34,12 +34,25 @@ The legacy application used JavaScript, React 18, React Router DOM, Vite 5, and 
 - JSA has a custom identity: a lowercase **j** mark with an indigo data point, a theme-aware sidebar lockup, a compact mobile mark, and light/dark SVG assets.
 - Documentation now describes the Next.js application and its package integration.
 
+## What changed in 2.1.0
+
+- The public marketing and documentation site is now part of the main JSA application. It is no longer a separate website project, deployment, or subdomain.
+- The App Router has two route groups: `(site)` for public pages and `app` for the workspace under `/app`.
+- Both surfaces share one design system, one theme provider, one header/footer language, and one deployment.
+- Public pages include `/`, `/features`, `/docs`, `/examples`, `/changelog`, `/roadmap`, `/about`, `/contact`, `/pricing`, and `/contributing`.
+- Documentation is a typed, data-driven system with grouped navigation, client-side search, static generation, previous/next links, and mobile disclosure.
+- Workspace routes moved under `/app`. Legacy URLs redirect permanently from `/dataset`, `/clean`, `/analysis`, `/charts`, `/chart-builder`, `/insights`, and `/dashboards`.
+- The user-facing dashboard area is now called **Reports** at `/app/reports`. The stored document and engine types keep the `dashboard` name.
+- A workspace Settings page adds theme selection, storage status, and workspace totals.
+- Metadata, Open Graph, `robots.txt`, and the sitemap cover the public site; `/app` is excluded from indexing.
+- The package version is `2.1.0` and the sidebar identifies the app as JSA 2.1.
+
 ## Data compatibility
 
 Legacy datasets lived in IndexedDB under the origin where the old application was served. The Next.js application uses the same local-first model but a different application origin in most deployments. Existing browser data is not migrated automatically. Export legacy data as CSV or JSON and re-import it into the Next.js application.
 
-The dashboard JSON schema remains a portable JSON document. Dashboards exported from the legacy app may contain component types or references that the current validator repairs or rejects; the import dialog reports validation errors rather than silently accepting a broken dashboard.
+The report JSON schema remains a portable JSON document. Reports exported from the legacy app may contain component types or references that the current validator repairs or rejects; the import dialog reports validation errors rather than silently accepting a broken report.
 
 ## Historical documentation
 
-The legacy README, audit, and release notes were replaced during the migration because they described the Vite application and linked to removed directories. The current documentation describes only the Next.js implementation. Git history retains the old files for anyone who needs the exact legacy text.
+The legacy README, audit, and release notes were replaced during the migration because they described the Vite application and linked to removed directories. The current documentation describes only the unified Next.js implementation. Git history retains the old files for anyone who needs the exact legacy text.

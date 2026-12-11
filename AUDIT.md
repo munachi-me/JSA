@@ -1,26 +1,27 @@
-# AUDIT.md — JSA 2.0.0
+# AUDIT.md — JSA 2.1.0
 
 | | |
 | --- | --- |
-| **Version audited** | `2.0.0` |
-| **Migration** | Vite + React + JavaScript → Next.js App Router + TypeScript |
+| **Version audited** | `2.1.0` |
+| **Release** | Unified public site, documentation, and workspace |
 | **Audit date** | 2026-12-11 |
-| **Runtime tested** | Yes — development server, production build, Chromium browser checks |
+| **Runtime tested** | Yes — production build, Chromium browser checks |
 
 ## 1. Executive summary
 
-JSA is now a Next.js 16 App Router application with TypeScript strict mode. The repository root is the application; the historical `jsa-v*` directories were removed after the latest legacy project (`jsa-v0.5.2`, which was the highest version present in the repository) was moved to the root.
+JSA is now one Next.js 16 App Router application with two connected surfaces: a public marketing and documentation site and a browser-local analytics workspace under `/app`. Both surfaces share one design system, one theme provider, one deployment, and one repository.
 
 The analytics engine is `@munachi-me/numiq` 2.0.3 and the visualization engine is `@munachi-me/numviz` 1.0.2. Both are installed from npm, declared in `package.json`, resolved in `package-lock.json`, and used through a thin integration layer. JSA does not fork, copy, or reimplement their supported functionality.
 
-The migration preserved the core workflows: import, dataset exploration, cleaning pipeline, descriptive and grouped analysis, KPIs, charts, insights, dashboards, and dataset export. The UI was redesigned as a responsive light/dark analytics workspace.
+The migration preserved the core workflows: import, dataset exploration, cleaning pipeline, descriptive and grouped analysis, KPIs, visualizations, insights, reports, and dataset export. The public site adds product, documentation, examples, changelog, roadmap, about, contact, pricing, and contribution pages. The UI is a responsive light/dark analytics product.
 
 ## 2. Repository restructuring
 
-- The latest legacy directory present was `jsa-v0.5.2`. The task brief expected `jsa-v0.2.65`, but that directory was not present in the checked-out repository; `0.5.2` was the highest version and was treated as the source of truth.
+- The latest legacy `jsa-v*` directory present in the repository was `jsa-v0.5.2`. The task brief expected `jsa-v0.2.65`, but that directory was not present; `0.5.2` was the highest version and was treated as the source of truth.
 - Its application contents were moved to the repository root.
 - Historical `jsa-v*` directories were removed.
-- The root now contains `src/`, `public/`, `package.json`, `package-lock.json`, `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`, `README.md`, `.gitignore`, and `.env.example`.
+- The public website content was consolidated into the main application instead of remaining a separate project.
+- The root contains `src/`, `public/`, `package.json`, `package-lock.json`, `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`, `README.md`, `.gitignore`, and `.env.example`.
 - Generated artifacts (`node_modules/`, `.next/`, `*.tsbuildinfo`) are ignored and not tracked.
 - No secrets or environment files are tracked.
 
@@ -28,35 +29,55 @@ The migration preserved the core workflows: import, dataset exploration, cleanin
 
 | Vite-era item | Next.js replacement |
 | --- | --- |
-| `index.html` | `src/app/layout.tsx` |
+| `index.html` | `src/app/layout.tsx` and route groups |
 | `src/main.jsx` | App Router root layout and route files |
 | React Router DOM | Next.js App Router file-system routes and `next/link` / `next/navigation` |
 | `vite.config.js` | `next.config.ts` |
 | `npm run dev` (Vite) | `next dev` |
 | `npm run build` (Vite, `dist/`) | `next build` (`.next/`) |
-| Client-only SPA | Server Components for shells and metadata; Client Components for interactive features |
+| Client-only SPA | Server Components for public content, shells, and metadata; Client Components for interactive features |
+| Separate website project | Public routes inside the same application at `/` and `/docs` |
 
-Routes implemented:
+Public routes:
 
 ```text
 /
-/dataset
-/dataset/[id]
-/clean
-/clean/[id]
-/analysis
-/analysis/[id]
-/charts
-/charts/[id]
-/chart-builder
-/chart-builder/[id]
-/insights
-/insights/[id]
-/dashboards
-/dashboards/[id]
+/features
+/docs
+/docs/[slug]
+/examples
+/changelog
+/roadmap
+/about
+/contact
+/pricing
+/contributing
 ```
 
-Route-level `loading.tsx`, `error.tsx`, `global-error.tsx`, and `not-found.tsx` are present. Metadata is defined in the root layout and every page. The root layout includes Open Graph, Twitter, viewport theme colors, and a no-flash theme bootstrap script.
+Workspace routes:
+
+```text
+/app
+/app/datasets
+/app/datasets/[id]
+/app/clean
+/app/clean/[id]
+/app/analysis
+/app/analysis/[id]
+/app/visualizations
+/app/visualizations/[id]
+/app/visualizations/builder
+/app/visualizations/builder/[id]
+/app/insights
+/app/insights/[id]
+/app/reports
+/app/reports/[id]
+/app/settings
+```
+
+Route-level `loading.tsx`, `error.tsx`, `global-error.tsx`, and `not-found.tsx` are present. Metadata is defined in the root layout and every page. Public pages use the shared `pageMetadata()` helper. The root layout includes Open Graph, Twitter, viewport theme colors, and a no-flash theme bootstrap script.
+
+Legacy workspace URLs redirect permanently in `next.config.ts`. `/releases` redirects to `/changelog`, `/docs/charts` redirects to `/docs/visualizations`, and `/docs/dashboards` redirects to `/docs/reports`.
 
 ## 4. JavaScript-to-TypeScript migration
 
@@ -66,6 +87,7 @@ Route-level `loading.tsx`, `error.tsx`, `global-error.tsx`, and `not-found.tsx` 
 - Component props are typed and `readonly`.
 - Package types are used directly: Numiq `Dataset`, `Row`, `AggregateSpec`; Numviz `ChartConfig`, `TableColumnConfig`.
 - Shared domain types live in `src/lib/engine/types.ts`.
+- Public content and docs contracts live in `src/lib/site/content.ts` and `src/lib/site/docs/types.ts`.
 - `tsc --noEmit` passes.
 
 ## 5. Numiq integration
@@ -90,12 +112,14 @@ The integration layer exposes JSA types, not Numiq internals. The Node-only `loa
 
 `src/components/charts/ChartView.tsx` maps JSA chart types to Numviz types and renders `<Chart {...config} />` from `@munachi-me/numviz/react`. `DataTableView.tsx` wraps `DataTable`, and `KpiCard.tsx` wraps `Metric`.
 
-Numviz is imported only in Client Components. Chart data is prepared by `src/lib/analytics/chartData.ts` from Numiq results before it reaches Numviz. Dashboard widgets reuse the same wrappers, so calculations and rendering are consistent between the chart library and dashboards.
+Numviz is imported only in Client Components. Chart data is prepared by `src/lib/analytics/chartData.ts` from Numiq results before it reaches Numviz. Report widgets reuse the same wrappers, so calculations and rendering are consistent between the visualization library and reports.
 
 ## 7. Existing functionality preserved
 
 | Capability | Status |
 | --- | --- |
+| Public product home and feature pages | Preserved and redesigned |
+| Documentation | Preserved and expanded into a typed, searchable system |
 | CSV/TSV/JSON import | Preserved; Numiq parsing |
 | Sample sales dataset | Preserved; Numiq sample |
 | Dataset profiles and type overrides | Preserved; Numiq profiles |
@@ -105,43 +129,48 @@ Numviz is imported only in Client Components. Chart data is prepared by `src/lib
 | Grouped analysis | Preserved; Numiq |
 | Saved analyses | Preserved |
 | KPI definitions and ratio KPIs | Preserved; Numiq |
-| Chart library and builder | Preserved; Numviz rendering |
+| Visualization library and builder | Preserved; Numviz rendering |
 | Chart types | Preserved for bar, horizontal bar, line, area, pie, doughnut, stacked, grouped, scatter, histogram, table, KPI |
 | Insights and evidence | Preserved and extended with Numiq base insights |
-| Dashboards, filters, text, insights | Preserved |
-| Dashboard JSON import/export | Preserved |
+| Reports, filters, text, insights | Preserved; user-facing dashboard area renamed Reports |
+| Report JSON import/export | Preserved |
 | Dataset CSV/JSON export | Preserved |
-| Light/dark themes | Preserved and redesigned |
+| Light/dark themes | Preserved and redesigned; shared across public site and workspace |
 | IndexedDB persistence | Preserved and made import-safe |
-
-Not carried forward: the legacy standalone static/interactive HTML dashboard exporters. Dashboard JSON import/export and browser printing are supported instead. This is documented as a limitation.
 
 ## 8. New or improved functionality
 
-- App Router routes with per-page metadata.
-- Server Component shells and explicit Client Component boundaries.
+- One deployment for the public site, documentation, and workspace.
+- Public route group `(site)` and workspace route group `app`.
+- Typed documentation system with search, grouping, static generation, previous/next links, and mobile disclosure.
+- Shared public header, footer, page hero, feature grid, engine section, product preview, docs article, and CTA components.
+- Workspace Settings page with theme selection, storage status, and workspace totals.
+- Shared `ThemeToggle` across public and workspace surfaces.
+- Canonical metadata, Open Graph image, `robots.txt`, and sitemap for public routes.
+- Permanent redirects from legacy workspace URLs and `/releases`.
 - Route-level loading, error, and not-found states.
 - Numiq-backed analytics and Numviz-backed visualization.
-- Responsive off-canvas mobile navigation.
+- Responsive off-canvas workspace navigation and public mobile navigation.
 - Redesigned application shell, page headers, cards, tables, and forms.
-- Dashboard edit-layout mode; editing controls are hidden until enabled.
+- Report edit-layout mode; editing controls are hidden until enabled.
 - Immediate persistence for imports and sample loads.
 - Storage failure banner.
 - Improved empty, loading, and error states.
-- Documentation set covering architecture, development, packages, features, API, testing, deployment, history, and contribution.
 - Vitest 5 upgrade with 0 audit vulnerabilities.
 
 ## 9. UI/UX changes
 
 - Solid surfaces, subtle borders, restrained accents, consistent spacing.
 - Light and dark themes with system preference detection and no-flash bootstrap.
-- Sidebar navigation with active states and a mobile drawer.
+- Public header with primary navigation, theme toggle, GitHub link, and mobile menu.
+- Workspace sidebar navigation with active states and a mobile drawer.
 - Top bar with dataset switcher, export menu, and theme toggle.
 - KPI cards, stat cards, data tables, filters, and chart panels.
-- Responsive 12-column dashboard grid.
+- Responsive 12-column report grid.
+- Documentation sidebar with search, grouped navigation, and a mobile disclosure.
 - Keyboard-accessible controls and `aria-current` navigation.
 - Reduced-motion support.
-- Print styles and standalone HTML snapshot export for dashboards.
+- Print styles and standalone HTML snapshot export for reports.
 
 ## 10. Verification results
 
@@ -151,22 +180,23 @@ Commands executed:
 npm run typecheck   → exit 0
 npm run lint        → exit 0
 npm test            → 4 files, 22 tests passed
-npm run build       → exit 0; 13 static routes plus dynamic routes
+npm run build       → exit 0; 37 generated pages
 npm audit           → 0 vulnerabilities
 ```
 
-Browser checks with Chromium:
+Browser checks with Chromium against the production server:
 
-- All routes loaded, including direct navigation to dynamic routes with unknown ids (empty state, no crash).
+- All public routes loaded, including every documentation article.
+- All workspace routes loaded, including empty states for no dataset and unknown ids.
 - Page titles correct for every route.
-- No horizontal overflow at 390 × 844 and 1440 × 900.
-- Mobile drawer opens, closes, and navigates.
-- Light/dark toggle works.
-- CSV import, cleaning filter step, and CSV export verified (2 rows after filtering).
-- Chart builder produced SVG output.
-- Insights produced findings.
-- Dashboard creation and chart component rendering verified.
-- No console errors on tested routes; the only observed error was the expected 404 for an unknown URL.
+- Docs search and mobile docs navigation verified.
+- Legacy redirects resolved to their current routes.
+- Unknown routes rendered the shared 404 page.
+- No horizontal overflow at 390 × 844 and 1440 × 1000.
+- Public and workspace mobile navigation verified.
+- Light/dark theme persistence verified.
+- Sample-data import and navigation through datasets, analysis, visualizations, reports, and settings verified.
+- No console errors on tested routes, apart from the expected 404 response for the unknown-route check.
 
 ## 11. Dependency inventory
 
@@ -204,15 +234,15 @@ Removed: Vite, React Router DOM, `jsdom`, and legacy build configuration.
 - The Vitest suite covers pure logic, not React rendering. Browser checks are manual and not committed as an E2E suite.
 - No coverage measurement.
 - Numviz determines supported chart types; unsupported types are not added through a second renderer.
-- Dashboard HTML export is a static snapshot. It includes Numviz-rendered SVG charts and tables, but not interactive filters or client-side recalculation.
-- Dashboard JSON from legacy versions may require repair on import; the validator reports errors.
+- Report HTML export is a static snapshot. It includes Numviz-rendered SVG charts and tables, but not interactive filters or client-side recalculation.
+- Report JSON from legacy versions may require repair on import; the validator reports errors.
 - IndexedDB quota exhaustion is reported but not simulated in tests.
 - The repository's latest legacy version was `0.5.2`, not the `0.2.65` named in the task brief; the migration used the actual latest directory.
 
 ## 14. Recommendations
 
-1. Add an automated Playwright end-to-end suite for import, clean, chart, insight, and dashboard flows.
+1. Add an automated Playwright end-to-end suite for public routes, docs search, import, clean, visualization, insight, and report flows.
 2. Add React component tests with a DOM environment for critical forms and dialogs.
-3. Add a visual regression check for Numviz chart output.
-4. Consider a small migration helper for legacy dashboard JSON if users need it.
+3. Add a visual regression check for Numviz chart output and public marketing pages.
+4. Consider a small migration helper for legacy report JSON if users need it.
 5. Keep Numiq and Numviz versions pinned and review their changelogs before upgrading.

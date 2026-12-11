@@ -25,10 +25,10 @@ import { useToast } from "@/lib/providers/ToastProvider";
 import { Button, Card, InlineAlert, SectionHeader, StatCard } from "@/components/ui/primitives";
 
 const workflows = [
-  { label: "Clean data", detail: "Fix types, filter rows and prepare columns.", href: "/clean", icon: Eraser },
-  { label: "Analyze", detail: "Profile columns and compare groups.", href: "/analysis", icon: Calculator },
-  { label: "Visualize", detail: "Build charts from real calculations.", href: "/charts", icon: BarChart3 },
-  { label: "Create a dashboard", detail: "Bring metrics and charts into one view.", href: "/dashboards", icon: LayoutDashboard },
+  { label: "Clean data", detail: "Fix types, filter rows and prepare columns.", href: "/app/clean", icon: Eraser },
+  { label: "Analyse", detail: "Profile columns and compare groups.", href: "/app/analysis", icon: Calculator },
+  { label: "Visualize", detail: "Build charts from real calculations.", href: "/app/visualizations", icon: BarChart3 },
+  { label: "Create a report", detail: "Bring metrics and charts into one view.", href: "/app/reports", icon: LayoutDashboard },
 ] as const;
 
 export function HomePage() {
@@ -47,7 +47,7 @@ export function HomePage() {
       const dataset = await importFile(file);
       if (dataset) {
         toast(`Imported ${dataset.name} (${dataset.rowCount.toLocaleString()} rows).`, "success");
-        router.push(`/dataset/${dataset.id}`);
+        router.push(`/app/datasets/${dataset.id}`);
       }
     } finally {
       setBusy(false);
@@ -61,7 +61,7 @@ export function HomePage() {
       const dataset = await loadSample();
       if (dataset) {
         toast(`Loaded ${dataset.name} (${dataset.rowCount.toLocaleString()} rows).`, "success");
-        router.push(`/dataset/${dataset.id}`);
+        router.push(`/app/datasets/${dataset.id}`);
       }
     } finally {
       setBusy(false);
@@ -110,7 +110,7 @@ export function HomePage() {
           <h1>{hasDatasets ? "Welcome back to your workspace." : "Your next insight starts here."}</h1>
           <p>
             Import tabular data, prepare it with a repeatable pipeline, run statistical analysis with
-            <strong> Numiq</strong>, and build charts and dashboards with <strong>Numviz</strong>.
+            <strong> Numiq</strong>, and build charts and reports with <strong>Numviz</strong>.
           </p>
           <div className="row">
             <Button variant="primary" size="lg" onClick={() => input.current?.click()} disabled={busy}>
@@ -178,12 +178,12 @@ export function HomePage() {
             eyebrow="Your datasets"
             title={hasDatasets ? "Pick up where you left off" : "Your datasets will live here"}
             description={hasDatasets ? "Open a dataset to continue." : "Import a file or load the sample sales data."}
-            actions={hasDatasets ? <Link href="/dataset" className="btn btn-secondary btn-sm">Open explorer <ArrowRight size={13} aria-hidden /></Link> : undefined}
+            actions={hasDatasets ? <Link href="/app/datasets" className="btn btn-secondary btn-sm">Open explorer <ArrowRight size={13} aria-hidden /></Link> : undefined}
           />
           {hasDatasets ? (
             <div className="dataset-list">
               {datasets.slice(0, 6).map((dataset) => (
-                <Link key={dataset.id} href={`/dataset/${dataset.id}`} className="dataset-row">
+                <Link key={dataset.id} href={`/app/datasets/${dataset.id}`} className="dataset-row">
                   <span className="workflow-item-icon"><FileSpreadsheet size={16} aria-hidden /></span>
                   <span className="dataset-row-main">
                     <strong>{dataset.name}</strong>
@@ -214,7 +214,7 @@ export function HomePage() {
           <span className="workflow-item-icon"><ShieldCheck size={16} aria-hidden /></span>
           <div>
             <strong>Private by design.</strong>
-            <span className="muted small"> Datasets, cleaning steps, analyses, charts and dashboards are stored in IndexedDB in this browser profile. Nothing is sent to a server.</span>
+            <span className="muted small"> Datasets, cleaning steps, analyses, charts and reports are stored in IndexedDB in this browser profile. Nothing is sent to a server.</span>
           </div>
         </div>
       </Card>

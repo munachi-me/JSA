@@ -1,82 +1,119 @@
 # Architecture
 
-JSA is a Next.js App Router application with a local-first data model. The browser owns the data; the server renders the application shell and route metadata. There is no JSA backend API and no file upload endpoint.
+JSA is one Next.js App Router application with two connected surfaces: a public marketing and documentation site at `/`, and a browser-local analytics workspace under `/app`. The browser owns the workspace data; the server renders the application shell and route metadata. There is no JSA backend API and no file upload endpoint.
 
 ## Runtime shape
 
 ```text
 Browser
   ├── Next.js App Router (React Server Components + Client Components)
+  ├── Public site layout (header, footer, docs navigation)
   ├── WorkspaceProvider (React state + IndexedDB)
   ├── Numiq integration layer (analytics)
   └── Numviz React components (charts, tables, metrics)
 
 Next.js server
   ├── Root layout, metadata, fonts, theme bootstrap script
+  ├── Public route rendering and typed documentation pages
   └── Static route shells and dynamic route parameters
 ```
 
-The server does not read datasets. Dataset identifiers in URLs are browser-local keys. A dynamic route such as `/analysis/ds_abc123` is rendered as a shell; the client resolves the dataset from IndexedDB. If the identifier is unknown, the feature component renders an empty state rather than crashing.
+The server does not read datasets. Dataset identifiers in URLs are browser-local keys. A dynamic workspace route such as `/app/analysis/ds_abc123` is rendered as a shell; the client resolves the dataset from IndexedDB. If the identifier is unknown, the feature component renders an empty state rather than crashing.
 
 ## App Router structure
 
+### Public site
+
 | Route | File | Purpose |
 | --- | --- | --- |
-| `/` | `src/app/page.tsx` | Home, import, sample data, recent datasets, workflow links |
-| `/dataset` | `src/app/dataset/page.tsx` | Dataset library and import |
-| `/dataset/[id]` | `src/app/dataset/[id]/page.tsx` | Column profiles, type overrides, row preview |
-| `/clean` | `src/app/clean/page.tsx` | Cleaning pipeline entry point |
-| `/clean/[id]` | `src/app/clean/[id]/page.tsx` | Step builder and transformation flow |
-| `/analysis` | `src/app/analysis/page.tsx` | Analysis workspace entry point |
-| `/analysis/[id]` | `src/app/analysis/[id]/page.tsx` | Profiles, correlations, grouped analysis, KPIs |
-| `/charts` | `src/app/charts/page.tsx` | Saved chart library |
-| `/charts/[id]` | `src/app/charts/[id]/page.tsx` | Chart library for one dataset |
-| `/chart-builder` | `src/app/chart-builder/page.tsx` | Chart builder entry point |
-| `/chart-builder/[id]` | `src/app/chart-builder/[id]/page.tsx` | Chart builder for one dataset |
-| `/insights` | `src/app/insights/page.tsx` | Insights entry point |
-| `/insights/[id]` | `src/app/insights/[id]/page.tsx` | Rule-based findings for one dataset |
-| `/dashboards` | `src/app/dashboards/page.tsx` | Dashboard library |
-| `/dashboards/[id]` | `src/app/dashboards/[id]/page.tsx` | Dashboard canvas for one dataset |
+| `/` | `src/app/(site)/page.tsx` | Product home, workflow, engine boundaries, CTA |
+| `/features` | `src/app/(site)/features/page.tsx` | Capability catalogue |
+| `/docs` | `src/app/(site)/docs/page.tsx` | Documentation index with grouped navigation |
+| `/docs/[slug]` | `src/app/(site)/docs/[slug]/page.tsx` | Static documentation article |
+| `/examples` | `src/app/(site)/examples/page.tsx` | Worked analysis examples |
+| `/changelog` | `src/app/(site)/changelog/page.tsx` | Release history |
+| `/roadmap` | `src/app/(site)/roadmap/page.tsx` | Product direction and current limits |
+| `/about` | `src/app/(site)/about/page.tsx` | Product principles and origin |
+| `/contact` | `src/app/(site)/contact/page.tsx` | Support and project links |
+| `/pricing` | `src/app/(site)/pricing/page.tsx` | Open-source and deployment model |
+| `/contributing` | `src/app/(site)/contributing/page.tsx` | Contribution workflow |
 
-Route-level conventions:
+### Workspace
+
+| Route | File | Purpose |
+| --- | --- | --- |
+| `/app` | `src/app/app/page.tsx` | Workspace overview, import, sample data, recent datasets |
+| `/app/datasets` | `src/app/app/datasets/page.tsx` | Dataset library and import |
+| `/app/datasets/[id]` | `src/app/app/datasets/[id]/page.tsx` | Column profiles, type overrides, row preview |
+| `/app/clean` | `src/app/app/clean/page.tsx` | Cleaning pipeline entry point |
+| `/app/clean/[id]` | `src/app/app/clean/[id]/page.tsx` | Step builder and transformation flow |
+| `/app/analysis` | `src/app/app/analysis/page.tsx` | Analysis workspace entry point |
+| `/app/analysis/[id]` | `src/app/app/analysis/[id]/page.tsx` | Profiles, correlations, grouped analysis, KPIs |
+| `/app/visualizations` | `src/app/app/visualizations/page.tsx` | Saved visualization library |
+| `/app/visualizations/[id]` | `src/app/app/visualizations/[id]/page.tsx` | Visualization library for one dataset |
+| `/app/visualizations/builder` | `src/app/app/visualizations/builder/page.tsx` | Chart builder entry point |
+| `/app/visualizations/builder/[id]` | `src/app/app/visualizations/builder/[id]/page.tsx` | Chart builder for one dataset |
+| `/app/insights` | `src/app/app/insights/page.tsx` | Insights entry point |
+| `/app/insights/[id]` | `src/app/app/insights/[id]/page.tsx` | Rule-based findings for one dataset |
+| `/app/reports` | `src/app/app/reports/page.tsx` | Report library |
+| `/app/reports/[id]` | `src/app/app/reports/[id]/page.tsx` | Report canvas for one dataset |
+| `/app/settings` | `src/app/app/settings/page.tsx` | Theme preference, local storage status, workspace totals |
+
+### Route-level conventions
 
 - Each `page.tsx` exports `metadata` for the page title and description.
 - `src/app/layout.tsx` owns the root metadata, font, theme bootstrap, and provider tree.
-- `src/app/loading.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx`, and `src/app/not-found.tsx` provide the loading, recoverable error, fatal error, and 404 experiences.
-- The list routes (`/dataset`, `/clean`, `/analysis`, `/charts`, `/chart-builder`, `/insights`, `/dashboards`) render an empty state when no dataset exists.
-- Dynamic routes use the browser-local dataset identifier and fall back to the same empty state when the identifier is unknown.
+- `src/app/(site)/layout.tsx` composes the public shell: `SiteHeader`, `SiteFooter`, skip link, and main landmark.
+- `src/app/app/layout.tsx` composes `AppShell`, which owns the sidebar, dataset switcher, export menu, theme toggle, and workspace navigation.
+- `src/app/loading.tsx`, `src/app/app/loading.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx`, and `src/app/not-found.tsx` provide loading, recoverable error, fatal error, and 404 experiences.
+- The workspace list routes render a shared `NoDataset` header and empty state when no dataset exists.
+- Dynamic workspace routes use the browser-local dataset identifier and fall back to the same empty state when the identifier is unknown.
+- Legacy workspace URLs redirect permanently to `/app` routes in `next.config.ts`. `/releases` redirects to `/changelog`.
 
 ## Server and Client Components
 
 **Server Components**
 
 - `src/app/layout.tsx` — metadata, viewport, theme bootstrap, provider composition.
-- All `src/app/**/page.tsx` files — metadata and feature-component composition.
+- `src/app/(site)/layout.tsx` and all public `page.tsx` files — metadata, content composition, documentation rendering.
+- `src/app/app/layout.tsx` and workspace `page.tsx` files — metadata and feature-component composition.
 - `src/app/not-found.tsx`, `src/app/loading.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx`.
+- `src/app/opengraph-image.tsx`, `src/app/robots.ts`, `src/app/sitemap.ts`.
+- `src/components/site/SiteFooter.tsx`, `DocsArticle.tsx`, and the static marketing sections.
 
 **Client Components**
 
-Every feature component that uses state, effects, browser APIs, IndexedDB, or Numviz is marked with `"use client"`:
+Every component that uses state, effects, browser APIs, IndexedDB, `usePathname`, or Numviz is marked with `"use client"`:
 
+- `src/components/site/SiteHeader.tsx` — responsive navigation and active route state.
+- `src/components/site/DocsNav.tsx` — search, grouping, and mobile docs menu.
 - `src/components/shell/AppShell.tsx` — navigation, dataset switcher, theme toggle, export menu.
-- `src/components/brand/Logo.tsx` — theme-aware logo mark and sidebar lockup.
+- `src/components/brand/Logo.tsx` — theme-aware logo mark and lockup.
 - `src/components/home/HomePage.tsx` — file input, drag-and-drop, sample loading.
 - `src/components/dataset/DatasetPage.tsx` — profiling and preview tables.
 - `src/components/clean/*` — pipeline editor and step forms.
 - `src/components/analysis/*` — analysis builder, KPI editor, correlation.
 - `src/components/charts/*` — Numviz chart, table, and metric wrappers.
 - `src/components/insights/*` — insight cards and actions.
-- `src/components/dashboards/*` — dashboard grid and widget configuration.
+- `src/components/dashboards/*` — report grid and widget configuration.
+- `src/components/settings/SettingsPage.tsx` — theme controls and local workspace summary.
 - `src/lib/providers/*` — workspace, theme, dialog, and toast providers.
 
-The boundary is deliberately conservative: the server renders the shell and metadata, while data-dependent work happens on the client. This keeps the first paint fast without shipping data-processing code that cannot run on the server.
+The boundary is deliberately conservative: the server renders public content, route shells, and metadata, while data-dependent work happens on the client. This keeps the first paint fast without shipping data-processing code that cannot run on the server.
 
 ## Application layers
 
 ```text
-Presentation
-  src/components/**
-  src/app/**
+Public presentation
+  src/app/(site)/
+  src/components/site/
+  src/lib/site/content.ts
+  src/lib/site/metadata.ts
+  src/lib/site/docs/
+
+Workspace presentation
+  src/app/app/
+  src/components/{analysis,brand,charts,clean,dashboards,dataset,home,insights,settings,shared,shell,ui}/
 
 State and orchestration
   src/lib/providers/WorkspaceProvider.tsx
@@ -108,7 +145,7 @@ Persistence
   src/lib/storage/idb.ts
 ```
 
-The domain engine is deliberately thin. It owns JSA-specific concepts that Numiq does not model directly: stable column identifiers, the cleaning-step registry, the chart specification, dashboard layout, and the workspace document shape. It delegates statistical work and rendering to the published packages.
+The domain engine is deliberately thin. It owns JSA-specific concepts that Numiq does not model directly: stable column identifiers, the cleaning-step registry, the chart specification, report layout, and the workspace document shape. It delegates statistical work and rendering to the published packages.
 
 ## Data flow
 
@@ -147,7 +184,19 @@ WorkspaceEntry (source dataset + pipeline + saved work)
           Standalone HTML (Numviz SVG charts, tables, metric cards)
 ```
 
-`WorkspaceProvider` converts a stored source dataset and its pipeline into a `WorkspaceDataset` on every relevant change. Feature components consume that derived object. Saved analyses, KPIs, charts, dashboards, and insights are stored alongside the pipeline in the same workspace entry.
+`WorkspaceProvider` converts a stored source dataset and its pipeline into a `WorkspaceDataset` on every relevant change. Feature components consume that derived object. Saved analyses, KPIs, charts, reports, and insights are stored alongside the pipeline in the same workspace entry.
+
+## Documentation system
+
+Public documentation is data-driven and typed:
+
+- `src/lib/site/docs/types.ts` defines `DocPage`, `DocSection`, `DocGroup`, and the group order.
+- `src/lib/site/docs/workspace-data.ts`, `workspace-analysis.ts`, `workspace-reporting.ts`, `reference-platform.ts`, and `reference-contributing.ts` hold the article content.
+- `src/lib/site/docs/index.ts` combines the modules into `DOCS`, `DOCS_BY_SLUG`, and `DOC_GROUPS`. The docs route computes previous/next links, and `DocsNav` groups articles by `DocPage.group`.
+- `src/app/(site)/docs/[slug]/page.tsx` uses `generateStaticParams` to prerender every article and `generateMetadata` for per-article SEO.
+- `DocsNav` adds client-side search and a mobile disclosure menu; the article body remains server-rendered.
+
+When changing product behavior, update the relevant docs module and the corresponding file under `docs/`. The README and the in-app documentation should describe the same implementation.
 
 ## Numiq integration
 
@@ -194,7 +243,7 @@ Numviz is imported only in Client Components. The package is browser-oriented an
 3. The local `chartData` module converts those values into a `ChartData` union (`points`, `multi`, `scatter`, `histogram`, `table`, or `kpi`).
 4. `ChartView` converts `ChartData` plus `ChartSpec` into a Numviz `ChartConfig`.
 5. Numviz renders the SVG chart or HTML table.
-6. Dashboard widgets reuse the same `ChartView`, `DataTableView`, and `KpiCard` components, so a chart looks and calculates the same in the library and on a dashboard.
+6. Report widgets reuse the same `ChartView`, `DataTableView`, and `KpiCard` components, so a chart looks and calculates the same in the library and in a report.
 
 This is why charts and KPI cards always show calculated values rather than hard-coded placeholders.
 
@@ -218,11 +267,13 @@ The root layout loads Inter with `next/font/google`, exposes it as the `--font-i
 
 `src/app/layout.tsx` includes a small inline script that applies the stored theme before paint. The `<html>` element uses `suppressHydrationWarning` because the script sets `data-theme` and `color-scheme` before React hydrates. `ThemeProvider` reads the resolved theme after mount and keeps the toggle in sync. This avoids a flash of the wrong theme and avoids hydration mismatches.
 
+The public header, public footer, workspace shell, charts, and settings page all consume the same theme tokens. There is no separate marketing theme.
+
 ## Error handling
 
-- Route-level `error.tsx` catches render errors in the app shell and offers a retry.
+- Route-level `error.tsx` catches render errors and offers a retry plus links to the public site and workspace.
 - `global-error.tsx` handles failures in the root layout.
-- `not-found.tsx` handles unknown routes.
+- `not-found.tsx` renders the public shell with links back to `/` and `/app`.
 - Feature-level errors are shown with `InlineAlert` and toast notifications.
 - Storage failures are shown in a persistent banner with the underlying message.
 - Unknown dataset identifiers render a clear empty state with an import action.
@@ -234,3 +285,4 @@ The root layout loads Inter with `next/font/google`, exposes it as the `--font-i
 - No server-side dataset storage.
 - No secrets in source control.
 - No decorative controls. Every visible action is wired.
+- The public site and workspace share one design system and one deployment.

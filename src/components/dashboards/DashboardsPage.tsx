@@ -54,8 +54,8 @@ import { NoDataset } from "@/components/shared/NoDataset";
 
 export function DashboardsPage() {
   const { dataset, ready, missing } = useActiveDataset();
-  if (!ready) return <div className="page"><Card><span className="muted">Loading dashboards…</span></Card></div>;
-  if (!dataset) return <NoDataset title="Dashboards" missing={missing} />;
+  if (!ready) return <div className="page"><Card><span className="muted">Loading reports…</span></Card></div>;
+  if (!dataset) return <NoDataset title="Reports" missing={missing} />;
   return <DashboardsWorkspace key={dataset.id} dataset={dataset} />;
 }
 
@@ -80,31 +80,31 @@ function DashboardsWorkspace({ dataset }: { readonly dataset: NonNullable<Return
 
   const rename = async (): Promise<void> => {
     if (!dashboard) return;
-    const title = await dialogs.prompt("Dashboard title", dashboard.title, { title: "Rename dashboard", confirmText: "Save" });
+    const title = await dialogs.prompt("Report title", dashboard.title, { title: "Rename report", confirmText: "Save" });
     if (title === null) return;
     saveDashboard(dataset.id, { ...dashboard, title: title.trim() || dashboard.title, updatedAt: new Date().toISOString() });
   };
 
   const create = async (): Promise<void> => {
-    const title = await dialogs.prompt("Name the new dashboard.", "Untitled dashboard", { title: "New dashboard", confirmText: "Create" });
+    const title = await dialogs.prompt("Name the new report.", "Untitled report", { title: "New report", confirmText: "Create" });
     if (title === null) return;
-    const next = makeDashboard({ title: title.trim() || "Untitled dashboard", description: "", datasetId: dataset.id });
+    const next = makeDashboard({ title: title.trim() || "Untitled report", description: "", datasetId: dataset.id });
     saveDashboard(dataset.id, next);
     setSelectedId(next.id);
     setShowAdd(false);
-    toast("Dashboard created.", "success");
+    toast("Report created.", "success");
   };
 
   const remove = async (target: DashboardDoc): Promise<void> => {
-    const confirmed = await dialogs.confirm(`Delete dashboard “${target.title}”? Charts and KPIs stay in the workspace.`, {
-      title: "Delete dashboard",
-      confirmText: "Delete dashboard",
+    const confirmed = await dialogs.confirm(`Delete report “${target.title}”? Charts and KPIs stay in the workspace.`, {
+      title: "Delete report",
+      confirmText: "Delete report",
       tone: "warning",
     });
     if (!confirmed) return;
     deleteDashboard(dataset.id, target.id);
     if (selectedId === target.id) setSelectedId(null);
-    toast("Dashboard deleted.", "success");
+    toast("Report deleted.", "success");
   };
 
   const add = (): void => {
@@ -113,7 +113,7 @@ function DashboardsWorkspace({ dataset }: { readonly dataset: NonNullable<Return
       let next = dashboard;
       if (addType === "chart" || addType === "table") {
         const viz = dataset.visualizations.find((item) => item.id === addConfigId) ?? dataset.visualizations[0];
-        if (!viz) throw new Error("Save a chart first, then add it to a dashboard.");
+        if (!viz) throw new Error("Save a chart first, then add it to a report.");
         next = addComponent(dashboard, addType, { vizId: viz.id }, viz.title || "Chart");
       } else if (addType === "kpi") {
         const kpi = dataset.kpis.find((item) => item.id === addConfigId) ?? dataset.kpis[0];
@@ -125,10 +125,10 @@ function DashboardsWorkspace({ dataset }: { readonly dataset: NonNullable<Return
         next = addComponent(dashboard, "filter", { column: column.id }, `Filter: ${column.name}`);
       } else if (addType === "insight") {
         const saved = savedInsights[0];
-        if (!saved?.insight) throw new Error("Save an insight first, then add it to a dashboard.");
+        if (!saved?.insight) throw new Error("Save an insight first, then add it to a report.");
         next = addComponent(dashboard, "insight", { insightId: saved.id }, saved.insight.title);
       } else {
-        next = addComponent(dashboard, "text", { text: "Add context for this dashboard." }, "Text");
+        next = addComponent(dashboard, "text", { text: "Add context for this report." }, "Text");
       }
       saveDashboard(dataset.id, next);
       setShowAdd(false);
@@ -178,18 +178,18 @@ function DashboardsWorkspace({ dataset }: { readonly dataset: NonNullable<Return
     const analysisIds = new Set(visualizations.map((viz) => (viz.source.kind === "analysis" ? viz.source.analysisId : "")).filter(Boolean));
     const analyses = dataset.analyses.filter((analysis) => analysisIds.has(analysis.id ?? ""));
     const kpis = dataset.kpis.filter((kpi) => kpiIds.has(kpi.id ?? ""));
-    downloadJson({ schema: "jsa.dashboard-bundle", schemaVersion: 1, dashboard, visualizations, analyses, kpis }, `${dashboard.title.replace(/[^\w.-]+/g, "-")}-dashboard.json`);
-    toast("Dashboard bundle exported.", "success");
+    downloadJson({ schema: "jsa.dashboard-bundle", schemaVersion: 1, dashboard, visualizations, analyses, kpis }, `${dashboard.title.replace(/[^\w.-]+/g, "-")}-report.json`);
+    toast("Report bundle exported.", "success");
   };
 
   const exportHtml = (): void => {
     if (!dashboard) return;
     try {
       const html = buildDashboardHtml(dashboard, dataset, filterValues);
-      downloadText(html, `${dashboard.title.replace(/[^\w.-]+/g, "-")}-dashboard.html`, "text/html;charset=utf-8;");
-      toast("Dashboard HTML exported.", "success");
+      downloadText(html, `${dashboard.title.replace(/[^\w.-]+/g, "-")}-report.html`, "text/html;charset=utf-8;");
+      toast("Report HTML exported.", "success");
     } catch (error) {
-      toast(error instanceof Error ? error.message : "Could not export this dashboard as HTML.", "error");
+      toast(error instanceof Error ? error.message : "Could not export this report as HTML.", "error");
     }
   };
 
@@ -197,7 +197,7 @@ function DashboardsWorkspace({ dataset }: { readonly dataset: NonNullable<Return
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text()) as { dashboard?: DashboardDoc; visualizations?: ChartSpec[]; analyses?: unknown[]; kpis?: KpiDefinition[] };
-      if (!parsed.dashboard) throw new Error("This file does not contain a dashboard.");
+      if (!parsed.dashboard) throw new Error("This file does not contain a report.");
       const validated = validateDashboard(parsed.dashboard);
       if (!validated.ok || !validated.dashboard) throw new Error(validated.errors.join(" "));
       const vizMap = new Map<string, string>();
@@ -240,21 +240,21 @@ function DashboardsWorkspace({ dataset }: { readonly dataset: NonNullable<Return
         analyses: (parsed.analyses ?? []) as never,
       });
       setSelectedId(imported.id);
-      toast("Dashboard imported.", "success");
+      toast("Report imported.", "success");
     } catch (error) {
-      toast(error instanceof Error ? error.message : "Could not import that dashboard file.", "error");
+      toast(error instanceof Error ? error.message : "Could not import that report file.", "error");
     }
   };
 
   if (!dashboard) {
     return (
       <div className="page">
-        <PageHeader breadcrumb={["Workspace", "Dashboards"]} title={dataset.name} description="Combine charts, KPIs, text and filters into a single view." actions={<Button variant="primary" onClick={() => void create()}><Plus size={15} aria-hidden /> New dashboard</Button>} />
+        <PageHeader breadcrumb={["Workspace", "Reports"]} title={dataset.name} description="Combine charts, KPIs, text and filters into a single view." actions={<Button variant="primary" onClick={() => void create()}><Plus size={15} aria-hidden /> New report</Button>} />
         <EmptyState
           icon={<LayoutDashboard size={22} aria-hidden />}
-          title="No dashboards yet"
-          description="Create a dashboard, then add saved charts, KPIs, filters and saved insights. Dashboards store references, so they update when the data changes."
-          action={<Button variant="primary" onClick={() => void create()}><Plus size={15} aria-hidden /> Create your first dashboard</Button>}
+          title="No reports yet"
+          description="Create a report, then add saved charts, KPIs, filters and saved insights. Reports store references, so they update when the data changes."
+          action={<Button variant="primary" onClick={() => void create()}><Plus size={15} aria-hidden /> Create your first report</Button>}
         />
         <input ref={importInput} type="file" accept=".json" hidden onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; void importDashboard(file); }} />
       </div>
@@ -264,7 +264,7 @@ function DashboardsWorkspace({ dataset }: { readonly dataset: NonNullable<Return
   return (
     <div className="page">
       <PageHeader
-        breadcrumb={["Workspace", "Dashboards"]}
+        breadcrumb={["Workspace", "Reports"]}
         title={dashboard.title}
         description={dashboard.description || "A live view of saved charts, KPIs, filters and insights."}
         actions={
@@ -290,15 +290,15 @@ function DashboardsWorkspace({ dataset }: { readonly dataset: NonNullable<Return
       <Card>
         <SectionHeader
           eyebrow="Workspace"
-          title="Dashboards"
-          description="Switch dashboards, rename the current one, or remove it."
+          title="Reports"
+          description="Switch reports, rename the current one, or remove it."
           actions={
             <>
-              <Select aria-label="Select dashboard" value={dashboard.id} onChange={(event) => { setSelectedId(event.target.value); setFilterValues({}); }}>
+              <Select aria-label="Select report" value={dashboard.id} onChange={(event) => { setSelectedId(event.target.value); setFilterValues({}); }}>
                 {dataset.dashboards.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
               </Select>
               <Button size="sm" onClick={() => void rename()}><Settings2 size={14} aria-hidden /> Rename</Button>
-              <Button size="sm" variant="ghost" aria-label="Delete dashboard" onClick={() => void remove(dashboard)}><Trash2 size={14} aria-hidden /></Button>
+              <Button size="sm" variant="ghost" aria-label="Delete report" onClick={() => void remove(dashboard)}><Trash2 size={14} aria-hidden /></Button>
             </>
           }
         />
@@ -342,7 +342,7 @@ function DashboardsWorkspace({ dataset }: { readonly dataset: NonNullable<Return
             })}
             {conditions.length ? <Button size="sm" onClick={() => setFilterValues({})}>Clear filters</Button> : null}
           </div>
-        ) : <p className="muted small">No filters on this dashboard. Add a filter component to control every chart and KPI at once.</p>}
+        ) : <p className="muted small">No filters on this report. Add a filter component to control every chart and KPI at once.</p>}
         {showAdd ? (
           <div className="dashboard-add-bar">
             <Field label="Component">
@@ -397,7 +397,7 @@ function DashboardsWorkspace({ dataset }: { readonly dataset: NonNullable<Return
         <Card>
           <EmptyState
             icon={<LayoutDashboard size={22} aria-hidden />}
-            title="This dashboard is empty"
+            title="This report is empty"
             description="Add a chart, KPI, filter, text block or saved insight. Components are live: they recalculate from the current dataset."
             action={<Button variant="primary" onClick={() => { setEditing(true); setShowAdd(true); }}><Plus size={15} aria-hidden /> Add your first component</Button>}
           />

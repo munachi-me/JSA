@@ -7,34 +7,32 @@
 
 # JSA — JavaScript Analytics
 
-JSA is a local-first analytics workspace for importing tabular data, cleaning it through a reproducible pipeline, exploring descriptive and grouped analytics, defining reusable KPIs, building charts and dashboards, and exporting the result.
+JSA is a local-first analytics platform for importing tabular data, preparing it through a reproducible pipeline, calculating descriptive and grouped analytics, building visualizations, reviewing evidence-backed insights, and assembling reports.
 
-The application runs entirely in the browser. Datasets and workspace state are stored in IndexedDB, so files are never uploaded to a JSA server. The analytics engine is **Numiq** (`@munachi-me/numiq`) and the visualization engine is **Numviz** (`@munachi-me/numviz`).
+The repository is one unified product: a public marketing and documentation site plus a browser-based analytics workspace. Both surfaces live in the same Next.js application, share one design system, and deploy together to one domain.
 
-## What JSA does
+The analytics engine is **Numiq** (`@munachi-me/numiq`) and the visualization engine is **Numviz** (`@munachi-me/numviz`). JSA does not maintain a second analytics or charting implementation.
+
+## Product surfaces
+
+| Surface | Routes | Purpose |
+| --- | --- | --- |
+| Public site | `/`, `/features`, `/docs`, `/examples`, `/changelog`, `/roadmap`, `/about`, `/contact`, `/pricing`, `/contributing` | Explain the product, document the workflow, and route people into the workspace. |
+| Documentation | `/docs` and `/docs/[slug]` | A searchable, typed documentation system covering the workspace, architecture, packages, deployment, and contribution. |
+| Workspace | `/app`, `/app/datasets`, `/app/clean`, `/app/analysis`, `/app/visualizations`, `/app/insights`, `/app/reports`, `/app/settings` | Import, prepare, analyse, visualize, review, and report on local data. |
+
+The workspace is intentionally isolated under `/app`. It is excluded from `robots.txt` and the sitemap because it is a private, browser-local tool with no server-side data or accounts.
+
+## Main capabilities
 
 - **Import** CSV, TSV, or JSON files, or load the bundled 50-row sample sales dataset.
 - **Clean** data with a replayable pipeline: filters, missing-value handling, duplicate removal, text cleanup, type conversion, calculated columns, date extraction, outlier flags, sorting, conditional columns, column splitting/combining, rename, reorder, and delete.
-- **Analyse** columns with descriptive statistics, distributions, correlations, grouped summaries, and reusable KPI definitions.
-- **Visualise** results as bar, grouped bar, stacked bar, horizontal bar, line, area, pie, doughnut, scatter, and histogram charts, plus data tables.
+- **Analyse** columns with descriptive statistics, distributions, correlations, grouped summaries, and reusable KPI definitions calculated through Numiq.
+- **Visualise** results as bar, grouped bar, stacked bar, horizontal bar, line, area, pie, doughnut, scatter, and histogram charts, plus data tables and metric cards rendered through Numviz.
 - **Generate insights** from rule-based checks: data quality, group comparisons, unusual values, concentration, correlation, and period changes. Every finding carries its evidence and limitations.
-- **Build dashboards** with a 12-column responsive grid containing charts, tables, KPIs, filters, text blocks, and saved insights. Dashboards can be exported as portable JSON, exported as a standalone HTML snapshot, imported, and printed.
+- **Build reports** with a 12-column responsive grid containing charts, tables, KPIs, filters, text blocks, and saved insights. Reports can be exported as portable JSON, exported as a standalone HTML snapshot, imported, and printed.
 - **Export** cleaned or original datasets as CSV or JSON from the global export menu.
 - **Work in light or dark theme** with responsive desktop, tablet, and mobile navigation.
-
-## Brand assets
-
-The logo is a lowercase **j** built from a single analytical stroke, with an indigo data point. It reads as both the first letter of JSA and a chart that turns upward.
-
-| File | Use |
-| --- | --- |
-| `public/brand/jsa-logo.svg` | Full lockup on light surfaces |
-| `public/brand/jsa-logo-inverse.svg` | Full lockup on dark surfaces |
-| `public/brand/jsa-mark.svg` | Mark on light surfaces |
-| `public/brand/jsa-mark-inverse.svg` | Mark on dark surfaces |
-| `src/app/icon.svg` | Favicon |
-
-In the application, `src/components/brand/Logo.tsx` renders the mark with theme-aware `currentColor`, so the tile and letter invert automatically. The sidebar uses the full lockup; the mobile top bar uses the compact mark.
 
 ## Technology stack
 
@@ -48,6 +46,7 @@ In the application, `src/components/brand/Logo.tsx` renders the mark with theme-
 | Icons | `lucide-react` |
 | Tests | Vitest 5 |
 | Persistence | IndexedDB in the browser |
+| Styling | One global design-token stylesheet with light and dark themes |
 
 Node.js 20.9 or later is required by Next.js 16.
 
@@ -60,7 +59,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>. The first visit offers a sample dataset or a file import.
+Open <http://localhost:3000>. The public site is at `/`; the workspace is at `/app`.
 
 ## Commands
 
@@ -82,14 +81,31 @@ JSA/
 │   ├── brand/                    Logo lockups and marks for light and dark surfaces
 │   └── sample-data/sales.csv
 ├── src/
-│   ├── app/                      Next.js App Router routes, layouts and metadata
-│   │   ├── analysis/[id]/
-│   │   ├── chart-builder/[id]/
-│   │   ├── charts/[id]/
-│   │   ├── clean/[id]/
-│   │   ├── dashboards/[id]/
-│   │   ├── dataset/[id]/
-│   │   ├── insights/[id]/
+│   ├── app/
+│   │   ├── (site)/               Public marketing and documentation routes
+│   │   │   ├── about/
+│   │   │   ├── changelog/
+│   │   │   ├── contact/
+│   │   │   ├── contributing/
+│   │   │   ├── docs/
+│   │   │   │   ├── [slug]/
+│   │   │   │   └── page.tsx
+│   │   │   ├── examples/
+│   │   │   ├── features/
+│   │   │   ├── pricing/
+│   │   │   ├── roadmap/
+│   │   │   ├── layout.tsx
+│   │   │   └── page.tsx
+│   │   ├── app/                  Browser-local analytics workspace
+│   │   │   ├── analysis/
+│   │   │   ├── clean/
+│   │   │   ├── datasets/
+│   │   │   ├── insights/
+│   │   │   ├── reports/
+│   │   │   ├── settings/
+│   │   │   ├── visualizations/
+│   │   │   ├── layout.tsx
+│   │   │   └── page.tsx
 │   │   ├── error.tsx
 │   │   ├── global-error.tsx
 │   │   ├── globals.css
@@ -97,10 +113,10 @@ JSA/
 │   │   ├── layout.tsx
 │   │   ├── loading.tsx
 │   │   ├── not-found.tsx
-│   │   ├── page.tsx
+│   │   ├── opengraph-image.tsx
 │   │   ├── robots.ts
 │   │   └── sitemap.ts
-│   ├── components/               Feature components and shared UI
+│   ├── components/
 │   │   ├── analysis/
 │   │   ├── brand/
 │   │   ├── charts/
@@ -109,15 +125,19 @@ JSA/
 │   │   ├── dataset/
 │   │   ├── home/
 │   │   ├── insights/
+│   │   ├── settings/
 │   │   ├── shared/
 │   │   ├── shell/
+│   │   ├── site/                 Public header, footer, docs, and marketing sections
 │   │   └── ui/
 │   └── lib/
 │       ├── analytics/            Numiq integration layer and insight rules
 │       ├── engine/               Local data model, transforms, filters, chart data
 │       ├── providers/            Workspace, theme, dialog, and toast providers
+│       ├── site/                 Site content, metadata helper, and typed docs modules
 │       ├── storage/              IndexedDB adapter
 │       └── utils.ts
+├── docs/                         Architecture, developer, package, API, testing and deployment docs
 ├── .env.example
 ├── eslint.config.mjs
 ├── next.config.ts
@@ -127,11 +147,22 @@ JSA/
 └── vitest.config.mts
 ```
 
-There are no historical `jsa-v*` version directories. The repository root is the application.
+There are no historical `jsa-v*` version directories. The repository root is the single application.
+
+## Routing architecture
+
+The public site and the workspace share one Next.js application but have separate route groups and layouts:
+
+- `src/app/(site)/layout.tsx` renders the public header, footer, theme provider, and skip link.
+- `src/app/app/layout.tsx` renders the workspace shell with the sidebar, dataset switcher, export menu, and theme toggle.
+- `/` is the marketing home page; `/app` is the workspace overview.
+- Legacy workspace URLs redirect permanently to the `/app` routes in `next.config.ts` (for example `/dataset` → `/app/datasets` and `/charts/:id` → `/app/visualizations/:id`).
+- `/releases` redirects to `/changelog` for compatibility with the former website.
+- Unknown routes render the shared 404 page with links back to the public site and the workspace.
 
 ## Numiq and Numviz
 
-JSA does not implement a second analytics or charting engine. The integration layer lives in `src/lib/analytics/numiq.ts` and the chart components in `src/components/charts/`.
+JSA integrates both packages directly through a thin application layer.
 
 **Numiq** provides the analytical foundation:
 
@@ -152,22 +183,22 @@ JSA does not implement a second analytics or charting engine. The integration la
 
 Numviz is browser-oriented and is imported only from Client Components. Numiq's browser-safe core is imported by both server and client code; the Node-only file loaders are not used in JSA.
 
-See [docs/PACKAGES.md](docs/PACKAGES.md) for installation, imports, integration patterns, and extension guidance.
+The integration layer lives in `src/lib/analytics/numiq.ts`, `src/lib/analytics/numvizConfig.ts`, and `src/components/charts/`. See [docs/PACKAGES.md](docs/PACKAGES.md) for installation, imports, integration patterns, and extension guidance.
 
 ## Typical workflow
 
-1. **Import** a file from the home page or the Datasets page, or load the sample data.
+1. **Import** a file from the workspace home or the Datasets page, or load the sample data.
 2. **Explore** columns, types, missing values, and preview rows in the dataset explorer.
 3. **Clean** the data by adding pipeline steps. The original import stays untouched.
 4. **Analyse** with column profiles, grouped summaries, correlations, and KPI definitions.
-5. **Visualise** with the chart builder or the saved chart library.
+5. **Visualise** with the chart builder or the saved visualization library.
 6. **Review insights** generated from the current cleaned data.
-7. **Assemble a dashboard** from saved charts, tables, KPIs, filters, text, and insights.
-8. **Export** data or print the dashboard.
+7. **Assemble a report** from saved charts, tables, KPIs, filters, text, and insights.
+8. **Export** data or print the report.
 
 ## Environment configuration
 
-JSA runs without environment variables in local development. The optional variable in `.env.example` sets the canonical origin used by metadata, Open Graph tags, and the sitemap:
+JSA runs without environment variables in local development. The optional variable in `.env.example` sets the canonical origin used by metadata, Open Graph tags, the sitemap, and robots:
 
 ```bash
 NEXT_PUBLIC_SITE_URL=https://your-jsa-deployment.example.com
@@ -184,11 +215,11 @@ npm test
 npm run build
 ```
 
-The Vitest suite covers the local engine, pipeline, dashboard layout, and Numiq integration. Browser verification during the migration covered every route, both themes, mobile navigation, file import, cleaning, export, chart rendering, insights, and dashboards. See [docs/TESTING.md](docs/TESTING.md) for the test strategy and current gaps.
+The Vitest suite covers the local engine, pipeline, report layout, and Numiq integration. Browser verification covers every public and workspace route, both themes, mobile navigation, documentation search, sample-data import, and the main workspace workflow. See [docs/TESTING.md](docs/TESTING.md) for the test strategy and current gaps.
 
 ## Deployment
 
-JSA is a standard Next.js application and can be deployed to Vercel or any Node.js host that supports Next.js 16.
+JSA is a standard Next.js application and can be deployed to Vercel or any Node.js host that supports Next.js 16. The public site and workspace deploy together as one project.
 
 ```bash
 npm ci
@@ -211,9 +242,11 @@ Set `NEXT_PUBLIC_SITE_URL` in the hosting environment for correct canonical and 
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
 
+The same material is available in the application at `/docs`, with search and grouped navigation.
+
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [developer guide](docs/DEVELOPER_GUIDE.md) before opening a pull request. Keep analytics in the Numiq integration layer and visualizations in the Numviz-backed components; do not add a competing engine.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [developer guide](docs/DEVELOPER_GUIDE.md) before opening a pull request. Keep analytics in the Numiq integration layer and visualizations in the Numviz-backed components; do not add a competing engine. When changing public content, update the typed docs modules in `src/lib/site/docs/` so the website and repository documentation stay consistent.
 
 ## License
 

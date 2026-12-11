@@ -74,7 +74,7 @@ function InsightsWorkspace({ dataset }: { readonly dataset: NonNullable<ReturnTy
   const addToDashboard = (insight: Insight): void => {
     const dashboard = dataset.dashboards.find((item) => item.id === targetDashboardId) ?? dataset.dashboards[0];
     if (!dashboard) {
-      toast("Create a dashboard first.", "error");
+      toast("Create a report first.", "error");
       return;
     }
     if (status(insight.id)?.status !== "saved") setInsightStatus(dataset.id, insight.id, "saved", insight);
@@ -90,8 +90,8 @@ function InsightsWorkspace({ dataset }: { readonly dataset: NonNullable<ReturnTy
         description={`Rule-based findings calculated from ${dataset.rowCount.toLocaleString()} cleaned rows. Every finding carries its evidence and limitations.`}
         actions={
           <>
-            <Link href={`/dataset/${dataset.id}`} className="btn btn-secondary btn-md"><Database size={15} aria-hidden /> Dataset explorer</Link>
-            <Link href={`/analysis/${dataset.id}`} className="btn btn-primary btn-md"><Calculator size={15} aria-hidden /> Analysis <ArrowRight size={14} aria-hidden /></Link>
+            <Link href={`/app/datasets/${dataset.id}`} className="btn btn-secondary btn-md"><Database size={15} aria-hidden /> Dataset explorer</Link>
+            <Link href={`/app/analysis/${dataset.id}`} className="btn btn-primary btn-md"><Calculator size={15} aria-hidden /> Analysis <ArrowRight size={14} aria-hidden /></Link>
           </>
         }
       />
@@ -133,7 +133,7 @@ function InsightsWorkspace({ dataset }: { readonly dataset: NonNullable<ReturnTy
         <SectionHeader
           eyebrow="Findings workspace"
           title="Explore insights"
-          description="Review patterns, save useful findings, or add them to a dashboard."
+          description="Review patterns, save useful findings, or add them to a report."
           actions={
             <>
               <Tabs
@@ -153,7 +153,7 @@ function InsightsWorkspace({ dataset }: { readonly dataset: NonNullable<ReturnTy
                 <option value="quality">Data quality</option>
               </Select>
               {dataset.dashboards.length ? (
-                <Select aria-label="Target dashboard" value={targetDashboardId} onChange={(event) => setTargetDashboardId(event.target.value)}>
+                <Select aria-label="Target report" value={targetDashboardId} onChange={(event) => setTargetDashboardId(event.target.value)}>
                   {dataset.dashboards.map((dashboard) => <option key={dashboard.id} value={dashboard.id}>{dashboard.title}</option>)}
                 </Select>
               ) : null}
@@ -176,7 +176,7 @@ function InsightsWorkspace({ dataset }: { readonly dataset: NonNullable<ReturnTy
               tab === "active"
                 ? "Numiq did not find a pattern that meets its thresholds in this data. That is a valid result: small or uniform datasets may have nothing notable to report."
                 : tab === "saved"
-                  ? "Save a useful finding to keep it here and add it to dashboards."
+                  ? "Save a useful finding to keep it here and add it to reports."
                   : "Dismissed findings stay here so you can restore them whenever you need."
             }
           />
@@ -213,7 +213,7 @@ function InsightsWorkspace({ dataset }: { readonly dataset: NonNullable<ReturnTy
                         <Button size="sm" onClick={() => setInsightStatus(dataset.id, insight.id, "dismissed")}><EyeOff size={14} aria-hidden /> Dismiss</Button>
                       ) : null}
                       {insight.chartSpec ? <Button size="sm" onClick={() => saveChart(insight)}><BarChart3 size={14} aria-hidden /> Save as chart</Button> : null}
-                      <Button size="sm" onClick={() => addToDashboard(insight)} disabled={!dataset.dashboards.length}><LayoutDashboard size={14} aria-hidden /> Add to dashboard</Button>
+                      <Button size="sm" onClick={() => addToDashboard(insight)} disabled={!dataset.dashboards.length}><LayoutDashboard size={14} aria-hidden /> Add to report</Button>
                     </>
                   }
                 />
@@ -223,7 +223,7 @@ function InsightsWorkspace({ dataset }: { readonly dataset: NonNullable<ReturnTy
         )}
 
         {report.truncated > 0 && tab === "active" ? <p className="muted small">{report.truncated} lower-priority insight{report.truncated === 1 ? "" : "s"} not shown.</p> : null}
-        {!dataset.dashboards.length ? <InlineAlert tone="info">Create a dashboard on the <Link href={`/dashboards/${dataset.id}`} className="link-button">Dashboards page</Link> to add findings to it.</InlineAlert> : null}
+        {!dataset.dashboards.length ? <InlineAlert tone="info">Create a report on the <Link href={`/app/reports/${dataset.id}`} className="link-button">Reports page</Link> to add findings to it.</InlineAlert> : null}
       </Card>
     </div>
   );

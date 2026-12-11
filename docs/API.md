@@ -2,6 +2,70 @@
 
 This reference describes the modules that connect JSA's UI to its data model, Numiq, and Numviz. It is an internal API, not a public network API. There is no JSA HTTP API.
 
+## Public site and documentation
+
+### `src/lib/site/content.ts`
+
+Exports the typed public content model:
+
+- `SITE` — name, short name, description, repository, author, and site URL.
+- `PUBLIC_NAV` — primary public navigation with labels and paths.
+- `FOOTER_GROUPS` — footer columns and links.
+- `FEATURES` — capability cards with category, icon key, summary, and details.
+- `PRINCIPLES`, `WORKFLOW`, `CHANGELOG`, `EXAMPLES`, `ROADMAP`, and `CONTRIBUTION_STEPS` — typed page content.
+
+### `src/lib/site/metadata.ts`
+
+`pageMetadata({ title, description, path, keywords })` returns a Next.js `Metadata` object with:
+
+- A page title and description.
+- A canonical URL based on `NEXT_PUBLIC_SITE_URL`.
+- Open Graph title, description, URL, site name, and image.
+- Twitter card metadata.
+- Optional keywords.
+
+Use it from every public `page.tsx` so canonical and social metadata stay consistent.
+
+### `src/lib/site/docs/types.ts`
+
+Defines the documentation contracts:
+
+- `DocGroup` — `"Start here" | "Workspace" | "Reference"`.
+- `DocSection` — heading, optional paragraphs, code block, and note.
+- `DocPage` — slug, title, description, group, optional read time, and sections.
+- `DOC_GROUPS` — the display order for groups.
+
+### `src/lib/site/docs/index.ts`
+
+Combines the typed article modules and exposes:
+
+- `DOCS` — all articles in display order.
+- `DOCS_BY_SLUG` — a `Map` for resolving one article by slug.
+- `DOC_GROUPS` — the group labels in order.
+
+The docs route computes previous and next articles from `DOCS`; `DocsNav` filters and groups `DOCS` by `DocPage.group`.
+
+### `src/app/(site)/docs/[slug]/page.tsx`
+
+- `generateStaticParams()` returns every documentation slug.
+- `generateMetadata()` uses `pageMetadata()` for per-article SEO.
+- The page renders `DocsArticle` inside the public site layout.
+- Unknown slugs call `notFound()`.
+
+### Public site components
+
+- `SiteHeader` — responsive header, active navigation state, theme toggle, GitHub link, and mobile menu.
+- `SiteFooter` — brand, product/resource/project columns, badges, and legal line.
+- `SitePageHero` — shared public page hero with aside content.
+- `DocsNav` — search, grouped navigation, mobile disclosure, and footer help card.
+- `DocsArticle` — breadcrumbs, article body, code blocks, notes, previous/next links, and feedback link.
+- `EngineSection`, `FeatureGrid`, `ProductPreview`, and `SiteCTA` — reusable marketing sections.
+- `ButtonLink` — typed link styled as a button.
+
+### `src/components/ui/ThemeToggle.tsx`
+
+Client component that toggles the shared theme preference. Used by the public header, workspace top bar, and settings page.
+
 ## Analytics: `src/lib/analytics/numiq.ts`
 
 ### `toNumiqDataset(dataset: Dataset): NumiqDataset`
@@ -117,7 +181,7 @@ It also returns `empty`, `warnings`, `rowsUsed`, and `rowsTotal`.
 
 ### `normalizeSpec(dataset: WorkspaceDataset, spec: ChartSpec): ChartSpec`
 
-Fills defaults and normalizes a saved chart spec before rendering. Used by the chart builder, chart library, and dashboard widgets.
+Fills defaults and normalizes a saved chart spec before rendering. Used by the chart builder, chart library, and report widgets.
 
 ## Chart specification: `src/lib/analytics/chartSpec.ts`
 
@@ -127,11 +191,11 @@ The `ChartSpec` type describes a saved chart: schema version, id, title, type, s
 
 ### `buildChartConfig(data: ChartData, spec: ChartSpec, mode: "light" | "dark", height?: number): ChartConfig | null`
 
-Maps JSA chart data to a Numviz `ChartConfig`. Returns `null` for table, KPI, and empty chart data, which have their own renderers. Shared by `ChartView.tsx` and the dashboard HTML exporter so live and exported charts use identical settings.
+Maps JSA chart data to a Numviz `ChartConfig`. Returns `null` for table, KPI, and empty chart data, which have their own renderers. Shared by `ChartView.tsx` and the report HTML exporter so live and exported charts use identical settings.
 
 ### `buildDashboardHtml(dashboard: DashboardDoc, dataset: WorkspaceDataset, filterValues?: FilterValues): string`
 
-Renders a dashboard to a single standalone HTML document. Charts use `createChart(...).toSVG()`, tables use `createTable(...).toHTML()`, and KPIs use `createMetric(...)`. Dashboard filter conditions are applied before rendering. The function is browser-only and does not send dataset contents to the server.
+Renders a report (stored internally as a dashboard document) to a single standalone HTML document. Charts use `createChart(...).toSVG()`, tables use `createTable(...).toHTML()`, and KPIs use `createMetric(...)`. Report filter conditions are applied before rendering. The function is browser-only and does not send dataset contents to the server.
 
 ## Domain engine
 
@@ -161,12 +225,12 @@ Filter operators and condition evaluation. Supports text, numeric, date, boolean
 
 ### `src/lib/engine/dashboard.ts`
 
-Dashboard schema and operations:
+Report/dashboard schema and operations. The UI calls these documents reports; the engine keeps the `dashboard` name:
 
 - `makeDashboard`, `addComponent`, `removeComponent`, `duplicateComponent`, `updateComponent`, `setLayout`, `compactLayout`.
 - `validateDashboard` — validates imported JSON and returns a repaired document or errors.
 - `findBrokenReferences` — reports chart, KPI, or insight references that no longer exist.
-- `controlConditions`, `filterKind`, `selectOptions` — dashboard filter controls.
+- `controlConditions`, `filterKind`, `selectOptions` — report filter controls.
 
 ## State: `src/lib/providers/WorkspaceProvider.tsx`
 
@@ -186,8 +250,8 @@ Dashboard schema and operations:
 | `saveAnalysis`, `deleteAnalysis` | Saved analyses |
 | `saveKpi`, `updateKpi`, `deleteKpi` | KPI definitions |
 | `saveViz`, `deleteViz` | Saved charts |
-| `saveDashboard`, `deleteDashboard` | Dashboards |
-| `importBundle` | Import a dashboard bundle with its charts, KPIs, and analyses |
+| `saveDashboard`, `deleteDashboard` | Reports (stored as dashboard documents) |
+| `importBundle` | Import a report bundle with its charts, KPIs, and analyses |
 | `setInsightStatus`, `setInsightOptions` | Insight state |
 
 `useActiveDataset()` resolves the dataset from the current route parameter, falling back to the first dataset. It returns `{ dataset, missing }`, where `missing` indicates that a URL id did not resolve.
@@ -228,4 +292,4 @@ Small Numviz charts used in dataset profiles and insight previews.
 
 ## UI primitives: `src/components/ui/primitives.tsx`
 
-Shared components: `Button`, `Card`, `Field`, `Select`, `Input`, `Textarea`, `EmptyState`, `InlineAlert`, `StatCard`, `PageHeader`, `SectionHeader`, `Badge`, `Tabs`, `Skeleton`, and related helpers. Use these before adding new markup.
+Shared components: `Button`, `Card`, `Field`, `Select`, `Input`, `Textarea`, `EmptyState`, `InlineAlert`, `StatCard`, `PageHeader`, `SectionHeader`, `Badge`, `Tabs`, `Skeleton`, and related helpers. Use these before adding new markup. The public site uses `ButtonLink` from `src/components/ui/ButtonLink.tsx` for navigation styled as a button.

@@ -77,8 +77,8 @@ export function CleanPage() {
         description="Build a repeatable cleaning pipeline. Steps run in order on a copy, so the original import stays untouched."
         actions={
           <>
-            <Link href={`/dataset/${dataset.id}`} className="btn btn-secondary btn-md"><Database size={15} aria-hidden /> Dataset explorer</Link>
-            <Link href={`/analysis/${dataset.id}`} className="btn btn-primary btn-md"><Calculator size={15} aria-hidden /> Analysis <ArrowRight size={14} aria-hidden /></Link>
+            <Link href={`/app/datasets/${dataset.id}`} className="btn btn-secondary btn-md"><Database size={15} aria-hidden /> Dataset explorer</Link>
+            <Link href={`/app/analysis/${dataset.id}`} className="btn btn-primary btn-md"><Calculator size={15} aria-hidden /> Analysis <ArrowRight size={14} aria-hidden /></Link>
           </>
         }
       />
