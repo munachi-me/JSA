@@ -19,6 +19,7 @@ All notable changes to JSA are recorded here.
 - Dashboard edit-layout mode with explicit move, resize, rename, duplicate, and remove controls.
 - Standalone dashboard HTML export rendered through Numviz chart, table, and metric factories.
 - `sitemap.xml` and `robots.txt` route handlers.
+- A custom JSA identity: a lowercase **j** mark with an indigo data point, a theme-aware sidebar lockup, a compact mobile mark, and light/dark standalone SVG assets in `public/brand/`.
 - Documentation set: architecture, developer guide, package integration, feature guide, internal API, testing, deployment, history, and contributing.
 - Vitest configuration and unit tests for analytics, pipeline, dashboard, and Numiq integration.
 

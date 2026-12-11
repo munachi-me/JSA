@@ -31,6 +31,7 @@ The legacy application used JavaScript, React 18, React Router DOM, Vite 5, and 
 - Numviz replaces the hand-written SVG chart renderer for charts, tables, and metric cards.
 - Dashboard HTML export is restored as a static snapshot rendered through Numviz SVG, tables, and metric factories.
 - The UI is a redesigned, responsive SaaS workspace with light and dark themes.
+- JSA has a custom identity: a lowercase **j** mark with an indigo data point, a theme-aware sidebar lockup, a compact mobile mark, and light/dark SVG assets.
 - Documentation now describes the Next.js application and its package integration.
 
 ## Data compatibility

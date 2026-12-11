@@ -6,7 +6,6 @@ import {
   BarChart3,
   Calculator,
   ChevronDown,
-  Command,
   Database,
   Download,
   Eraser,
@@ -22,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BrandLockup, LogoMark } from "@/components/brand/Logo";
 import { datasetToCsv, datasetToJson } from "@/lib/analytics/numiq";
 import { useTheme } from "@/lib/providers/ThemeProvider";
 import { useToast } from "@/lib/providers/ToastProvider";
@@ -150,13 +150,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
     <div className="app-shell">
       <aside className={cn("sidebar", mobileOpen && "is-open")} aria-label="Primary navigation">
         <div className="sidebar-brand-row">
-          <Link href="/" className="brand-lockup" aria-label="JSA home" onClick={() => setMobileOpen(false)}>
-            <span className="brand-mark"><Command size={19} strokeWidth={2.4} aria-hidden /></span>
-            <span className="brand-copy">
-              <strong>JSA</strong>
-              <small>JavaScript Analytics</small>
-            </span>
-          </Link>
+          <BrandLockup onClick={() => setMobileOpen(false)} />
           <button type="button" className="icon-btn sidebar-close" aria-label="Close navigation" onClick={() => setMobileOpen(false)}>
             <X size={18} aria-hidden />
           </button>
@@ -198,6 +192,9 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
             <button type="button" className="icon-btn mobile-menu-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}>
               <Menu size={19} aria-hidden />
             </button>
+            <Link href="/" className="mobile-brand" aria-label="JSA home">
+              <span className="brand-mark"><LogoMark /></span>
+            </Link>
             <div className="dataset-switcher">
               <span className="dataset-switcher-label">Dataset</span>
               <div className="dataset-switcher-control">

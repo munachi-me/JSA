@@ -59,6 +59,7 @@ Route-level conventions:
 Every feature component that uses state, effects, browser APIs, IndexedDB, or Numviz is marked with `"use client"`:
 
 - `src/components/shell/AppShell.tsx` — navigation, dataset switcher, theme toggle, export menu.
+- `src/components/brand/Logo.tsx` — theme-aware logo mark and sidebar lockup.
 - `src/components/home/HomePage.tsx` — file input, drag-and-drop, sample loading.
 - `src/components/dataset/DatasetPage.tsx` — profiling and preview tables.
 - `src/components/clean/*` — pipeline editor and step forms.
@@ -167,7 +168,7 @@ The integration layer exposes JSA types, not Numiq internals, so feature compone
 
 ## Numviz integration
 
-`src/components/charts/ChartView.tsx` translates a JSA `ChartSpec` plus `ChartData` into a Numviz `ChartConfig` and renders `<Chart {...config} />` from `@munachi-me/numviz/react`. It maps JSA chart types to Numviz types:
+`src/lib/analytics/numvizConfig.ts` translates a JSA `ChartSpec` plus `ChartData` into a Numviz `ChartConfig`. `src/components/charts/ChartView.tsx` renders `<Chart {...config} />` from `@munachi-me/numviz/react`. The mapping covers these JSA chart types:
 
 | JSA type | Numviz type |
 | --- | --- |

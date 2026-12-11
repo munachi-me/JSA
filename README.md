@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/jsa-logo-inverse.svg">
+    <img src="public/brand/jsa-logo.svg" alt="JSA — JavaScript Analytics" width="300">
+  </picture>
+</p>
+
 # JSA — JavaScript Analytics
 
 JSA is a local-first analytics workspace for importing tabular data, cleaning it through a reproducible pipeline, exploring descriptive and grouped analytics, defining reusable KPIs, building charts and dashboards, and exporting the result.
@@ -14,6 +21,20 @@ The application runs entirely in the browser. Datasets and workspace state are s
 - **Build dashboards** with a 12-column responsive grid containing charts, tables, KPIs, filters, text blocks, and saved insights. Dashboards can be exported as portable JSON, exported as a standalone HTML snapshot, imported, and printed.
 - **Export** cleaned or original datasets as CSV or JSON from the global export menu.
 - **Work in light or dark theme** with responsive desktop, tablet, and mobile navigation.
+
+## Brand assets
+
+The logo is a lowercase **j** built from a single analytical stroke, with an indigo data point. It reads as both the first letter of JSA and a chart that turns upward.
+
+| File | Use |
+| --- | --- |
+| `public/brand/jsa-logo.svg` | Full lockup on light surfaces |
+| `public/brand/jsa-logo-inverse.svg` | Full lockup on dark surfaces |
+| `public/brand/jsa-mark.svg` | Mark on light surfaces |
+| `public/brand/jsa-mark-inverse.svg` | Mark on dark surfaces |
+| `src/app/icon.svg` | Favicon |
+
+In the application, `src/components/brand/Logo.tsx` renders the mark with theme-aware `currentColor`, so the tile and letter invert automatically. The sidebar uses the full lockup; the mobile top bar uses the compact mark.
 
 ## Technology stack
 
@@ -58,6 +79,7 @@ Open <http://localhost:3000>. The first visit offers a sample dataset or a file 
 ```text
 JSA/
 ├── public/
+│   ├── brand/                    Logo lockups and marks for light and dark surfaces
 │   └── sample-data/sales.csv
 ├── src/
 │   ├── app/                      Next.js App Router routes, layouts and metadata
@@ -80,6 +102,7 @@ JSA/
 │   │   └── sitemap.ts
 │   ├── components/               Feature components and shared UI
 │   │   ├── analysis/
+│   │   ├── brand/
 │   │   ├── charts/
 │   │   ├── clean/
 │   │   ├── dashboards/

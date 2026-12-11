@@ -67,6 +67,7 @@ Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` before 
 
 - Put feature components under `src/components/<feature>/`.
 - Put shared primitives under `src/components/ui/`.
+- Put brand assets and the reusable logo component under `public/brand/` and `src/components/brand/`.
 - Put cross-feature presentational helpers under `src/components/shared/`.
 - Prefer the existing primitives (`Button`, `Card`, `Field`, `Select`, `EmptyState`, `InlineAlert`, `StatCard`, `PageHeader`, `SectionHeader`, `DataTableView`) over new one-off markup.
 - Keep components focused. If a component grows beyond roughly 300 lines, extract a subcomponent or a helper.
@@ -97,7 +98,7 @@ Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` before 
 ### Analytics and visualization
 
 - Put Numiq calls in `src/lib/analytics/numiq.ts`. Do not import Numiq directly in feature components.
-- Put Numviz imports in Client Components under `src/components/charts/`.
+- Put Numviz React imports in Client Components under `src/components/charts/`. The browser-only HTML exporter in `src/lib/analytics/dashboardExport.ts` also imports the Numviz root factories and is marked `"use client"`.
 - Do not reimplement a statistical function that Numiq provides.
 - Do not add a second chart library. If Numviz lacks a chart type, document the gap.
 - Convert analytical results into `ChartData` before passing them to `ChartView`.

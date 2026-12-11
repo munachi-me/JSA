@@ -19,6 +19,7 @@ JSA 2.0.0 replaces the Vite + React + JavaScript application with a Next.js 16 A
 - `@munachi-me/numviz` 1.0.2 for charts, tables, and metric cards.
 - Rebuilt application shell with sidebar navigation, dataset switcher, export menu, and theme toggle.
 - Responsive mobile navigation and layouts.
+- Custom JSA identity: a lowercase **j** mark with an indigo data point, a theme-aware sidebar lockup, a compact mobile mark, and light/dark SVG assets in `public/brand/`.
 - Redesigned KPI cards, stat cards, data tables, filters, charts, and dashboard widgets.
 - Dashboard edit-layout mode with explicit move, resize, rename, duplicate, and remove controls.
 - Route-level loading, error, global error, and not-found pages.
