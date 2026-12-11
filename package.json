@@ -1,0 +1,33 @@
+{
+  "name": "jsa",
+  "version": "2.0.0",
+  "private": true,
+  "description": "JSA — a local-first analytics workspace built with Next.js, Numiq and Numviz.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@munachi-me/numiq": "2.0.3",
+    "@munachi-me/numviz": "1.0.2",
+    "lucide-react": "^0.468.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.3",
+    "@types/react-dom": "^19.0.2",
+    "eslint": "^9.17.0",
+    "eslint-config-next": "16.5.1",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
